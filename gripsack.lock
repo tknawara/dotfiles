@@ -4331,11 +4331,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/stropdev/strop/releases/download/v0.78.0/strop-0.78.0-x86_64-unknown-linux-musl.tar.gz",
-            "version": "v0.78.0",
-            "sha256": "2a0e583742996470b7fd75783d79900d4003374e81bb7e36006944f868822b52",
-            "tree256": "b356233a8fcbd66f913f05f2be5c2c26e46dfd3eca4dc6d26053c5c3530d1c70",
-            "api_url": "https://api.github.com/repos/stropdev/strop/releases/assets/804968497"
+            "url": "https://github.com/stropdev/strop/releases/download/v0.79.0/strop-0.79.0-x86_64-unknown-linux-musl.tar.gz",
+            "version": "v0.79.0",
+            "sha256": "0509386bdbcf4a21e83076f0b90cd60271819fa304d9ef568d5c7e60c68072e5",
+            "tree256": "64cb95aba09648cb9f9762df12e2ed8af961976e9fcf22fe01bed59764e3d627",
+            "api_url": "https://api.github.com/repos/stropdev/strop/releases/assets/809778633"
           }
         },
         {

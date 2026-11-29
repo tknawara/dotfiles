@@ -40,5 +40,7 @@ grip apply                  # the whole environment, one atomic generation
 - Release binaries are linked straight into `~/.local/bin` (no launcher hop);
   conda commands get 2-line exec wrappers into their realized prefix from a
   `post_link` hook so `$ORIGIN` rpaths keep working.
-- The modern C/C++ toolchain (`cpp` in `profiles/conda.ts`) is defined but not
-  deployed yet — blocked on a gripsack closure-check limitation.
+- gcc 15 (+ cmake, ninja, make) is the `cpp` environment, not part of the
+  profile: Ubuntu's gcc 13 stays the system compiler. `cppenv` opens a
+  subshell in the current directory with gcc 15 first on `PATH` (`exit` to
+  leave). Its sysroot is pinned to the host glibc (2.39); see `profiles/conda.ts`.

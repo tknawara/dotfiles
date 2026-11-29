@@ -1,10 +1,10 @@
 /** tarek's whole terminal environment. `grip check && grip plan && grip apply`. */
 import {
-  artifact, bash, defineWorkspace, hook, packageCommand, profile, runBash, workspace,
+  artifact, bash, defineWorkspace, environment, hook, lit, packageCommand, profile, runBash, workspace,
 } from "@gripsack/core";
-import { binLinks, copy, link, linkTree, type Tool } from "./profiles/lib.ts";
+import { binLinks, copy, link, linkTree, target, type Tool } from "./profiles/lib.ts";
 import { tools } from "./profiles/tools.ts";
-import { cliConda, python } from "./profiles/conda.ts";
+import { cliConda, cpp, python } from "./profiles/conda.ts";
 import { flyline, tpm } from "./profiles/shell.ts";
 
 const all: Tool[] = [...tools, cliConda, python, flyline, tpm];
@@ -36,6 +36,10 @@ export default defineWorkspace(() => workspace({
   outputs: [
     ...all.map((t) => t.pkg),
     condaLinks,
+    // gcc 15 toolchain: process-scoped only, never shadows Ubuntu's gcc.
+    // `cppenv` (configs/shell/interactive.bash) opens a shell with it on PATH.
+    cpp.pkg,
+    environment("cpp", { packages: [cpp.name], target, env: { GRIP_ENV: lit("cpp") } }),
     profile("personal", {
       hooks: ["conda-links"],
       files: [

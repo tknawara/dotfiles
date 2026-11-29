@@ -29,6 +29,23 @@ type -P procs >/dev/null && alias ps='procs'
 type -P xh    >/dev/null && alias http='xh'
 # grep/find keep POSIX syntax for pasted commands; reach for rg / fd directly.
 
+# --- `cppenv`: a subshell with the gcc 15 toolchain (the `cpp` environment in
+#     gripsack.ts) ahead of Ubuntu's gcc 13, in the current directory. `exit`
+#     to leave. Needs grip >= 0.61 (run/shell start in the caller's directory).
+#     Workaround (grip 0.61): when the shell exits, grip reclaims the terminal
+#     without blocking SIGTTOU and stops itself (status 150, "[1]+ Stopped").
+#     Resume it in the foreground so it restores the tty, releases its
+#     process lease and exits. Remove once gripsack#431 ships.
+cppenv() {
+  grip shell --repo ~/dotfiles cpp "$@"
+  local status=$?
+  if (( status == 128 + 22 )); then # 22 = SIGTTOU
+    fg %% >/dev/null 2>&1
+    status=$?
+  fi
+  return "$status"
+}
+
 # --- zoxide: `cd` learns your directories (`cdi` for the interactive picker)
 __cached_init zoxide zoxide init bash --cmd cd
 

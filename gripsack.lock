@@ -1,7 +1,7 @@
 {
   "lock_version": 3,
   "definitions": {
-    "frontend": "49a3eadc0cfbbbc68888628ef9195f1f06fb6f996596a99ae401e56beb4e2257"
+    "frontend": "335e6e540179b2cc70d1f71d50e532b0f6466cdebd32b40f02590a3114cb6c71"
   },
   "resolutions": {
     "linux-x86_64": {
@@ -35,11 +35,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-unknown-linux-musl.tar.gz",
-            "version": "v0.26.1",
-            "sha256": "0dcd8ac79732c0d5b136f11f4ee00e581440e16a44eab5b3105b611bbf2cf191",
-            "tree256": "6180935c4319cfa6a015b5a5557a9e7d46ab4f963aea5a40511b808b61fe8adb",
-            "api_url": "https://api.github.com/repos/sharkdp/bat/releases/assets/323549429"
+            "url": "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz",
+            "version": "v0.27.0",
+            "sha256": "350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c",
+            "tree256": "81a7d0ca148c4de4a93844d230d2786e3cf4db1c9f37e74b776cb4e037c220c4",
+            "api_url": "https://api.github.com/repos/sharkdp/bat/releases/assets/803660760"
           }
         },
         {
@@ -76,7 +76,7 @@
             }
           },
           "resolved": {
-            "sha256": "1eb03102b690a822b32f9de77c604d8ed7d02e533fc698982fb917a4196889be"
+            "sha256": "a7e8e6b1ea38387c60147e178700b78a8f8643fc66d3640076509b375c647a0c"
           },
           "conda": {
             "platform": "linux-64",
@@ -189,16 +189,16 @@
               },
               {
                 "name": "gh",
-                "version": "2.105.0",
+                "version": "2.106.0",
                 "build": "hfc2019e_0",
                 "build_number": 0,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/gh-2.105.0-hfc2019e_0.conda",
-                "sha256": "41c5d36080d7828efbb77c9a3d5c0682562c4ec5256a57aabb9171fbc2d5de46",
-                "size": 13746736,
-                "timestamp": 1794995696348,
-                "md5": "01de205877be2c41ea9e07e9ebb17666",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/gh-2.106.0-hfc2019e_0.conda",
+                "sha256": "ea1d38e1612f3a9fcf245f9cfcb52ca53355caeba56eddddf49da763cafc81e7",
+                "size": 13789776,
+                "timestamp": 1795698214941,
+                "md5": "9245889d49e42cd514884b1bf8e8c4ab",
                 "license": "Apache-2.0",
                 "license_family": "APACHE",
                 "run_exports": {}
@@ -488,7 +488,7 @@
             }
           },
           "resolved": {
-            "sha256": "7d89486cb26afd045f7cdb545c8e3d61b5ae2f06894b7c2ad5b6a88da5341f37"
+            "sha256": "3aa7ab6cde803486ac5371dea4c2bdb46dff5a519ea381cf3ffbfe1ac3acf150"
           },
           "conda": {
             "platform": "linux-64",
@@ -1206,22 +1206,22 @@
               {
                 "name": "libssh2",
                 "version": "1.11.1",
-                "build": "h6154650_1",
-                "build_number": 1,
+                "build": "h6154650_2",
+                "build_number": 2,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h6154650_1.conda",
-                "sha256": "7e463000fa1cba3f3a6597b776f6ab301d425a96e3bc20d0d9d76a3b9f237aa3",
-                "size": 306045,
-                "timestamp": 1786713107897,
-                "md5": "5c526561e1d2a2e071941174eae84557",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h6154650_2.conda",
+                "sha256": "13927c1ad69da12be77148f948f3f5fe0a047e23a93e878fe3dda165969f886e",
+                "size": 311627,
+                "timestamp": 1796147407558,
+                "md5": "1c3689772b0aeaf973f0e8edc4b5b9a9",
                 "license": "BSD-3-Clause",
                 "license_family": "BSD",
                 "depends": [
                   "__glibc >=2.17,<3.0.a0",
                   "libgcc >=14",
                   "libzlib >=1.3.2,<2.0a0",
-                  "openssl >=3.5.7,<4.0a0"
+                  "openssl >=3.5.9,<4.0a0"
                 ],
                 "run_exports": {
                   "weak": [
@@ -1542,11 +1542,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-x86_64-unknown-linux-musl.tar.gz",
-            "version": "0.22.0",
-            "sha256": "04bc8cde7e73e8603ce75fe6054453f316ca47263aa7d5832748ab442f5ad051",
-            "tree256": "d1921baf35e1eb3ec210e751709a0e7508c091f33d452efe25601053f5ed7e87",
-            "api_url": "https://api.github.com/repos/dandavison/delta/releases/assets/781461863"
+            "url": "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-x86_64-unknown-linux-musl.tar.gz",
+            "version": "0.23.0",
+            "sha256": "1472cad04c27ef25e986a04bdec77f8eb0c2ba3b1a8c9c0a5ac5440e2a10c17a",
+            "tree256": "3a94c688d57434d7b8d2aa2cf59d96f5a51c8c62e19017eb43190a515b1ee69c",
+            "api_url": "https://api.github.com/repos/dandavison/delta/releases/assets/805655490"
           }
         },
         {
@@ -1560,11 +1560,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/bootandy/dust/releases/download/v1.2.7/dust-v1.2.7-x86_64-unknown-linux-musl.tar.gz",
-            "version": "v1.2.7",
-            "sha256": "2f1a1106f1f14c0b684b2f0a5f4482c6d53e07a871df4afc11e3b91ade300b55",
-            "tree256": "1559b19ff97629f0a6609bf0f10aadc676ec845e4a5edb79f80fe0ae623ec42e",
-            "api_url": "https://api.github.com/repos/bootandy/dust/releases/assets/699458387"
+            "url": "https://github.com/bootandy/dust/releases/download/v1.2.8/dust-v1.2.8-x86_64-unknown-linux-musl.tar.gz",
+            "version": "v1.2.8",
+            "sha256": "4480bb9a3936f23cd9a1d5681618821f7f431ae47af0794be99f2baa5a88a60f",
+            "tree256": "6ea312a30b5359e44c892165eafa1664c2de41d037467c745f0a6607280a4a1f",
+            "api_url": "https://api.github.com/repos/bootandy/dust/releases/assets/791130330"
           }
         },
         {
@@ -1668,11 +1668,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.26.3/gh-dash_v4.26.3_linux-amd64",
-            "version": "v4.26.3",
-            "sha256": "9178abe35621ebe0d03978db0601c1f1aa9e7d42437bf71a07b6f6e43a7e7b40",
-            "tree256": "f80fa41c264ab8d01ac1b025f1097eddfbe3a44aa7b7c390f16df4fb39518c5b",
-            "api_url": "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/744392932"
+            "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-amd64",
+            "version": "v4.27.0",
+            "sha256": "45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f",
+            "tree256": "86a1aebfba23a9e39db11f27dad6b87c051df361cf7c61f7cea341d54120a27e",
+            "api_url": "https://api.github.com/repos/dlvhdr/gh-dash/releases/assets/814302918"
           }
         },
         {
@@ -1758,11 +1758,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz",
-            "version": "v0.66.3",
-            "sha256": "0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b",
-            "tree256": "2f9feca7d91c57072bee97da82af2456fd00e2b07ebdbaded54f00116acf91f8",
-            "api_url": "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722268995"
+            "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
+            "version": "v0.67.0",
+            "sha256": "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
+            "tree256": "3bfe1500d2beadb6b0a8f95b5cc07f9e60cfa0102a8f828b5121b8f9e484a396",
+            "api_url": "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/822213003"
           }
         },
         {
@@ -1832,7 +1832,7 @@
             }
           },
           "resolved": {
-            "sha256": "75ed9d659364f505747abbd2ded2aa30c0b4bcd6566952a81d36beda4bb48e49"
+            "sha256": "afdf58e4f18f99ce68dd2a2cd3cb84a17b8085009829a00b7c3066fb1933b3b3"
           },
           "conda": {
             "platform": "linux-64",
@@ -2148,15 +2148,15 @@
               {
                 "name": "cpython",
                 "version": "3.13.18",
-                "build": "py313hd8ed1ab_100",
-                "build_number": 100,
+                "build": "py313hd8ed1ab_101",
+                "build_number": 101,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/cpython-3.13.18-py313hd8ed1ab_100.conda",
-                "sha256": "283ec2ea28bb5f6de4bb74abebca67b984d95879eef436a13b5635396328e082",
-                "size": 50090,
-                "timestamp": 1793014423191,
-                "md5": "7ffd95656f21420f6c2d0655e3735656",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/cpython-3.13.18-py313hd8ed1ab_101.conda",
+                "sha256": "db80c825c9ba1d2939767c5eda28cb289c31920c733cb5c2333f9f42a670ef68",
+                "size": 49833,
+                "timestamp": 1795752144103,
+                "md5": "cf3d798da2bf75d963a156293e061b0c",
                 "noarch": "generic",
                 "license": "Python-2.0",
                 "depends": [
@@ -2319,16 +2319,16 @@
               },
               {
                 "name": "httpx",
-                "version": "0.28.1",
+                "version": "0.29.0",
                 "build": "pyhd8ed1ab_0",
                 "build_number": 0,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/httpx-0.28.1-pyhd8ed1ab_0.conda",
-                "sha256": "cd0f1de3697b252df95f98383e9edb1d00386bfdd03fdf607fa42fe5fcb09950",
-                "size": 63082,
-                "timestamp": 1733663449209,
-                "md5": "d6989ead454181f4f9bc987d3dc4e285",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/httpx-0.29.0-pyhd8ed1ab_0.conda",
+                "sha256": "4f4e315edbf5ffbe775e434afd6001f42aa7d4ba44c281f2365054826bdab8cf",
+                "size": 64911,
+                "timestamp": 1795769689060,
+                "md5": "2be12cd5531cd7902bd3875cf61b4107",
                 "noarch": "python",
                 "license": "BSD-3-Clause",
                 "license_family": "BSD",
@@ -2337,7 +2337,7 @@
                   "certifi",
                   "httpcore 1.*",
                   "idna",
-                  "python >=3.9"
+                  "python >=3.11"
                 ],
                 "run_exports": {}
               },
@@ -2437,21 +2437,21 @@
               {
                 "name": "ipython_pygments_lexers",
                 "version": "1.1.1",
-                "build": "pyhd8ed1ab_0",
-                "build_number": 0,
+                "build": "pyh5ded981_1",
+                "build_number": 1,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/ipython_pygments_lexers-1.1.1-pyhd8ed1ab_0.conda",
-                "sha256": "894682a42a7d659ae12878dbcb274516a7031bbea9104e92f8e88c1f2765a104",
-                "size": 13993,
-                "timestamp": 1737123723464,
-                "md5": "bd80ba060603cc228d9d81c257093119",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/ipython_pygments_lexers-1.1.1-pyh5ded981_1.conda",
+                "sha256": "0c7521e107c06f50ec252243019260f929fb3854651c2d10763d74a926b5086c",
+                "size": 15487,
+                "timestamp": 1796203395572,
+                "md5": "5946f0fa24b8492f21620315027d1004",
                 "noarch": "python",
                 "license": "BSD-3-Clause",
-                "license_family": "BSD",
                 "depends": [
+                  "python >=3.11",
                   "pygments",
-                  "python >=3.9"
+                  "python"
                 ],
                 "run_exports": {}
               },
@@ -2582,16 +2582,16 @@
               },
               {
                 "name": "libexpat",
-                "version": "2.9.0",
+                "version": "2.11.0",
                 "build": "hd2095e1_0",
                 "build_number": 0,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.9.0-hd2095e1_0.conda",
-                "sha256": "7b930a8b6bc6553cb754b4977a11f9c862c719a652fc2d128d89270992ce8beb",
-                "size": 78894,
-                "timestamp": 1793054221966,
-                "md5": "317ecabe4a58b3068c7958dc5eb89e43",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda",
+                "sha256": "f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600",
+                "size": 83976,
+                "timestamp": 1795647413550,
+                "md5": "47c5c4a042f288a54654ebe79bafd1b3",
                 "license": "MIT",
                 "license_family": "MIT",
                 "depends": [
@@ -2599,7 +2599,7 @@
                   "libgcc >=15"
                 ],
                 "constrains": [
-                  "expat 2.9.0.*"
+                  "expat 2.11.0.*"
                 ],
                 "run_exports": {}
               },
@@ -2825,15 +2825,15 @@
               {
                 "name": "libpython",
                 "version": "3.13.18",
-                "build": "hd51c5da_100_cp313",
-                "build_number": 100,
+                "build": "hd51c5da_101_cp313",
+                "build_number": 101,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/libpython-3.13.18-hd51c5da_100_cp313.conda",
-                "sha256": "8fb44e69c90a7cb942a6388fae4c7493dbebbae3c9e11cc34d1c464256dc3af1",
-                "size": 9721079,
-                "timestamp": 1793015613296,
-                "md5": "eb85e5c7b22eb523e07fa1140b91b9ef",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/libpython-3.13.18-hd51c5da_101_cp313.conda",
+                "sha256": "80fc8a30a3cf3714b5457d99a632055cd8bbf4104d71dfd0f35fbf59b50db97f",
+                "size": 9721772,
+                "timestamp": 1795753286610,
+                "md5": "179121ee317243426ae4090b0c3c47b6",
                 "license": "Python-2.0",
                 "depends": [
                   "__glibc >=2.17,<3.0.a0",
@@ -2994,21 +2994,21 @@
               {
                 "name": "matplotlib-inline",
                 "version": "0.2.2",
-                "build": "pyhd8ed1ab_0",
-                "build_number": 0,
+                "build": "pyh5ded981_1",
+                "build_number": 1,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/matplotlib-inline-0.2.2-pyhd8ed1ab_0.conda",
-                "sha256": "35b43d7343f74452307fd018a1cca92b8f68961ff8e2ab6a81ce0a703c9a3764",
-                "size": 15725,
-                "timestamp": 1778264403247,
-                "md5": "9acc1c385be401d533ff70ef5b50dae6",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/matplotlib-inline-0.2.2-pyh5ded981_1.conda",
+                "sha256": "6e4aef3af1324a4003f6d74d9f79bd6112bb7d0ad6ee7b44661f42a77cd6f979",
+                "size": 16480,
+                "timestamp": 1796205842703,
+                "md5": "b7209abfe74a1b39387e397ff8eff635",
                 "noarch": "python",
                 "license": "BSD-3-Clause",
-                "license_family": "BSD",
                 "depends": [
-                  "python >=3.10",
-                  "traitlets"
+                  "python >=3.11",
+                  "traitlets",
+                  "python"
                 ],
                 "run_exports": {}
               },
@@ -3137,46 +3137,45 @@
               },
               {
                 "name": "packaging",
-                "version": "26.3",
+                "version": "26.4",
                 "build": "pyhc364b38_0",
                 "build_number": 0,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/packaging-26.3-pyhc364b38_0.conda",
-                "sha256": "c432626b16768b8dab228bfb706f7060c2d462a21c516d240f68f2f902b5a044",
-                "size": 116363,
-                "timestamp": 1785888127370,
-                "md5": "936687ed80f295a1f5dbcf8bd34c252c",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda",
+                "sha256": "168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31",
+                "size": 123480,
+                "timestamp": 1795582404902,
+                "md5": "df83250ef4f2a8c4ed3a3fea9f13f96f",
                 "noarch": "python",
                 "license": "Apache-2.0",
                 "license_family": "APACHE",
                 "depends": [
-                  "python >=3.9",
+                  "python >=3.10",
                   "python"
                 ],
                 "run_exports": {}
               },
               {
                 "name": "pandas",
-                "version": "3.1.1",
+                "version": "3.1.2",
                 "build": "np2py313h4900a6c_0",
                 "build_number": 0,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/pandas-3.1.1-np2py313h4900a6c_0.conda",
-                "sha256": "665554468e19bf81e8c7e742fb29220f05f2d9e984c557f6406ad60729a88465",
-                "size": 17068803,
-                "timestamp": 1793811636304,
-                "md5": "4e8f3bb64189d8e3a09be975599daf25",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/pandas-3.1.2-np2py313h4900a6c_0.conda",
+                "sha256": "060d1333e20a1c4b0f89f43c6841f45982bacdc349d0b4ae401a3116d8fbee20",
+                "size": 17078799,
+                "timestamp": 1796061748589,
+                "md5": "51e5c2356c93b9b15ee4218e75088b18",
                 "license": "BSD-3-Clause",
-                "license_family": "BSD",
                 "depends": [
                   "python",
                   "numpy >=2.0.2",
                   "python-dateutil >=2.9.0",
-                  "__glibc >=2.17,<3.0.a0",
-                  "libgcc >=15",
                   "libstdcxx >=15",
+                  "libgcc >=15",
+                  "__glibc >=2.17,<3.0.a0",
                   "python_abi 3.13.* *_cp313",
                   "numpy >=1.25,<3"
                 ],
@@ -3283,21 +3282,21 @@
               },
               {
                 "name": "polars",
-                "version": "2.1.0",
-                "build": "pyh3138b34_0",
-                "build_number": 0,
+                "version": "2.2.0",
+                "build": "pyh3138b34_1",
+                "build_number": 1,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/polars-2.1.0-pyh3138b34_0.conda",
-                "sha256": "ebfa4ab7db111a512cbd858e41c01c6b318cd020f303c6af7e432fe4505022b2",
-                "size": 596323,
-                "timestamp": 1793016606615,
-                "md5": "3e2d5d685bbde2dce96887d79fa481e9",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/polars-2.2.0-pyh3138b34_1.conda",
+                "sha256": "9c2c34cb9c0142c1cbe1b4fc20da80720e972cdc1671e4b69e073359dbb38e84",
+                "size": 685537,
+                "timestamp": 1795773223925,
+                "md5": "ee76843a2a80ad6af1028a3872103226",
                 "noarch": "python",
                 "license": "MIT",
                 "license_family": "MIT",
                 "depends": [
-                  "polars-runtime-32 ==2.1.0",
+                  "polars-runtime-32 ==2.2.0",
                   "python >=3.11",
                   "python"
                 ],
@@ -3312,24 +3311,24 @@
                   "pyiceberg >=0.7.1",
                   "altair >=5.4.0",
                   "great_tables >=0.8.0",
-                  "polars-runtime-32 ==2.1.0",
-                  "polars-runtime-64 ==2.1.0",
-                  "polars-runtime-compat ==2.1.0"
+                  "polars-runtime-32 ==2.2.0",
+                  "polars-runtime-64 ==2.2.0",
+                  "polars-runtime-compat ==2.2.0"
                 ],
                 "run_exports": {}
               },
               {
                 "name": "polars-runtime-32",
-                "version": "2.1.0",
-                "build": "py311hb519a9e_0",
-                "build_number": 0,
+                "version": "2.2.0",
+                "build": "py311hb519a9e_1",
+                "build_number": 1,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/polars-runtime-32-2.1.0-py311hb519a9e_0.conda",
-                "sha256": "fd6f86e0de0bb26bc023eeb0d8fb0cd195324bc9553b5b261972fcb46a9d2834",
-                "size": 41048638,
-                "timestamp": 1793016606615,
-                "md5": "b61e4c5a066c86ddd692eab0027bb930",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/polars-runtime-32-2.2.0-py311hb519a9e_1.conda",
+                "sha256": "2b47b8a6505d00c628cd3f05669aa88fbfe357322a965744d3878c44d7a5d241",
+                "size": 42767888,
+                "timestamp": 1795773223925,
+                "md5": "9058a3623d9760e36c646e00c6c6bad9",
                 "noarch": "python",
                 "license": "MIT",
                 "license_family": "MIT",
@@ -3537,26 +3536,26 @@
               {
                 "name": "python",
                 "version": "3.13.18",
-                "build": "hf47f18c_100_cp313",
-                "build_number": 100,
+                "build": "hf47f18c_101_cp313",
+                "build_number": 101,
                 "subdir": "linux-64",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/linux-64/python-3.13.18-hf47f18c_100_cp313.conda",
-                "sha256": "8c20b663f2da07fee96f5406651854727a18d173e84735b71136cf06d7032b47",
-                "size": 24309726,
-                "timestamp": 1793015646233,
-                "md5": "8a8f008a3e3ae6e4eb6e149d639ab43e",
+                "url": "https://conda.anaconda.org/conda-forge/linux-64/python-3.13.18-hf47f18c_101_cp313.conda",
+                "sha256": "476704d22ff735761f426b342a746f006b227393e3540a384140282f8b7298a4",
+                "size": 24434391,
+                "timestamp": 1795753312627,
+                "md5": "9c7f513b16746390c55102078da25078",
                 "license": "Python-2.0",
                 "depends": [
                   "__glibc >=2.17,<3.0.a0",
                   "bzip2 >=1.0.8,<2.0a0",
                   "ld_impl_linux-64 >=2.36.1",
-                  "libexpat >=2.8.5,<3.0a0",
+                  "libexpat >=2.11.0,<3.0a0",
                   "libffi >=3.7.0,<3.8.0a0",
                   "libgcc >=15",
                   "liblzma >=5.8.3,<6.0a0",
                   "libmpdec >=4.0.0,<5.0a0",
-                  "libpython 3.13.18 hd51c5da_100_cp313",
+                  "libpython 3.13.18 hd51c5da_101_cp313",
                   "libsqlite >=3.54.1,<4.0a0",
                   "libuuid >=2.42.4,<3.0a0",
                   "libzlib >=1.3.2,<2.0a0",
@@ -3629,15 +3628,15 @@
               {
                 "name": "python-gil",
                 "version": "3.13.18",
-                "build": "h4df99d1_100",
-                "build_number": 100,
+                "build": "h4df99d1_101",
+                "build_number": 101,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/python-gil-3.13.18-h4df99d1_100.conda",
-                "sha256": "5fcdc5f22a5d6354230e3757347165f4ddcdcc04fd523b361b59a0d679cd6c91",
-                "size": 50086,
-                "timestamp": 1793014429956,
-                "md5": "9c939d47ea820fdf3cdbc9582188bb70",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/python-gil-3.13.18-h4df99d1_101.conda",
+                "sha256": "ccc2df348afe4c8019e53c171933b34b225784d1c3cfcd0643bc300225040c55",
+                "size": 49826,
+                "timestamp": 1795752150271,
+                "md5": "fd61987d81c7e886c0974391b4fb8ada",
                 "noarch": "generic",
                 "license": "Python-2.0",
                 "depends": [
@@ -3884,19 +3883,18 @@
               },
               {
                 "name": "soupsieve",
-                "version": "4.1.3",
+                "version": "4.1.4",
                 "build": "pyhd8ed1ab_0",
                 "build_number": 0,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.3-pyhd8ed1ab_0.conda",
-                "sha256": "5f532119cfc299963d5e650d9430c778360f99a51849a2d1b9f49343830ccb87",
-                "size": 58659,
-                "timestamp": 1795196418043,
-                "md5": "c119c09ba94ba1b0deeb7f764cee7dde",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.4-pyhd8ed1ab_0.conda",
+                "sha256": "126a18d23e6b804a2c2d38345fc25136c2228009077eaeb997564e68ef98bc09",
+                "size": 60356,
+                "timestamp": 1796173741999,
+                "md5": "809277cc13c229d4b08996f6d151a346",
                 "noarch": "python",
                 "license": "MIT",
-                "license_family": "MIT",
                 "depends": [
                   "python >=3.11"
                 ],
@@ -4062,16 +4060,16 @@
               },
               {
                 "name": "typer",
-                "version": "0.29.2",
+                "version": "0.29.3",
                 "build": "pyh5ded981_0",
                 "build_number": 0,
                 "subdir": "noarch",
                 "channel": "https://conda.anaconda.org/conda-forge",
-                "url": "https://conda.anaconda.org/conda-forge/noarch/typer-0.29.2-pyh5ded981_0.conda",
-                "sha256": "e749d914be1ffb4c6e8ebfb70df45dd5552129ea46b130ad1061b3168f45a246",
-                "size": 187632,
-                "timestamp": 1795035025688,
-                "md5": "3a38c971a2e22e54a722c641211161e3",
+                "url": "https://conda.anaconda.org/conda-forge/noarch/typer-0.29.3-pyh5ded981_0.conda",
+                "sha256": "7ed3b32709ed52cbd9baad11698136e5a70edac9d4bdddd840d0948e4cfd4536",
+                "size": 187798,
+                "timestamp": 1795705642530,
+                "md5": "f77c9e3f0c309f97f5e4a27d4c37b5e6",
                 "noarch": "python",
                 "license": "MIT AND BSD-3-Clause",
                 "depends": [
@@ -4331,11 +4329,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/stropdev/strop/releases/download/v0.79.0/strop-0.79.0-x86_64-unknown-linux-musl.tar.gz",
-            "version": "v0.79.0",
-            "sha256": "0509386bdbcf4a21e83076f0b90cd60271819fa304d9ef568d5c7e60c68072e5",
-            "tree256": "64cb95aba09648cb9f9762df12e2ed8af961976e9fcf22fe01bed59764e3d627",
-            "api_url": "https://api.github.com/repos/stropdev/strop/releases/assets/809778633"
+            "url": "https://github.com/stropdev/strop/releases/download/v0.80.0/strop-0.80.0-x86_64-unknown-linux-musl.tar.gz",
+            "version": "v0.80.0",
+            "sha256": "5e7e7792a93b2f8cd90dacfdb548365cbc0fa52291479f231437237b756276d2",
+            "tree256": "2a7b063f9d15c1bb293b252f311a42790f97cd897e16acbdf70cbc327b9d227a",
+            "api_url": "https://api.github.com/repos/stropdev/strop/releases/assets/811834251"
           }
         },
         {
@@ -4458,11 +4456,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/fastfetch-cli/fastfetch/releases/download/2.71.0/fastfetch-linux-amd64.tar.gz",
-            "version": "2.71.0",
-            "sha256": "abf5c99a3702cce8d3c7fa2cccd3ac205076ae0f2e45bced24a42a68821702d6",
-            "tree256": "83a2c018dff173c44e37483cf00c17340d8b363141cf7f35bc80a86736d6eb23",
-            "api_url": "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/715731359"
+            "url": "https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-amd64.tar.gz",
+            "version": "2.72.0",
+            "sha256": "bb18afe171c65e12fed88ee0f5e5b26031412d6b9c21d6d65d6ebee15ef8e083",
+            "tree256": "b85e716c1b7e171fa1b4f30dafb95c1677851df581735fa057d28ca977d9e0d7",
+            "api_url": "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/803440776"
           }
         },
         {
@@ -4494,11 +4492,11 @@
             }
           },
           "resolved": {
-            "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz",
-            "version": "v0.12.6",
-            "sha256": "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87",
-            "tree256": "6c69453897b4d5125545f3b83d94a2d9187aa19a6d9c68ac0a3086bbb7d6d611",
-            "api_url": "https://api.github.com/repos/neovim/neovim/releases/assets/625399155"
+            "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.tar.gz",
+            "version": "v0.12.7",
+            "sha256": "bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12",
+            "tree256": "ccb781cb21126371cdc650d3b73a72734d32d9f3314bc3d7ca6caa9a31d5efce",
+            "api_url": "https://api.github.com/repos/neovim/neovim/releases/assets/817551870"
           }
         }
       ]

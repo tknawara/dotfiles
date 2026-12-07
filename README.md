@@ -27,6 +27,8 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | shell | bash + [flyline](https://github.com/HalFrgrd/flyline) (readline replacement, Catppuccin Mocha palette), a pure-bash retro prompt with async git status, atuin history (Ctrl+R / Up), zoxide `cd`; fish + starship kept as a fallback |
 | rust coreutils | eza (`ls`), bat (`cat`, `man`), dust (`du`), procs (`ps`), bottom (`top`), xh (`http`), ripgrep, fd, sd, delta, hyperfine |
 | editors | helix (default `$EDITOR`), strop, neovim (LazyVim) |
+| diagrams | [D2](https://d2lang.com/) for graphs and flows; [Typst](https://typst.app/) for typeset figures; shared `diagrams` agent skill |
+| typing practice | [Cadence](https://cadence-typing.github.io/) (development preview); run `cadence` to start. Only the tool is managed, not your settings or practice history |
 | git & review | lazygit, gitui, tuicr, hunk, gh-dash, worktrunk, gh |
 | everything else | yazi, tmux + TPM, htop, fastfetch, herdr, jq, strace |
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
@@ -34,6 +36,20 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | claude code | statusline (same retro style), settings (tracked copy) |
 | pi | Claude Code–inspired theme (select `claude-code` in `/settings`), syntax-highlighted edit diffs, a Claude-style working row above the prompt, and a matching retro statusline (toggle with `/retro-footer`); Pi's local settings and authentication are not managed |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
+
+## Drawing with agents
+
+After `./install.sh profile`, ask Pi **`/skill:diagrams draw the request path through this service`**, or ask an agent to draw a figure in plain language. In an already-running Pi, use `/reload` first. The [skill and examples](home/.agents/skills/diagrams/) install under `~/.agents/skills/diagrams/`. No Pi drawing plugin is required: agents can edit the source and invoke the same local CLIs you can.
+
+To try both examples without changing the installed templates:
+
+```sh
+examples=~/.agents/skills/diagrams/examples
+d2 "$examples/pipeline.d2" /tmp/pipeline.svg
+typst compile "$examples/timeline.typ" /tmp/timeline.svg
+```
+
+Open the SVGs in a browser. For your own diagram, copy the `.d2` or `.typ` into the project and edit that; the source, not the SVG, is what the next agent should change.
 
 ## Maintaining the profile
 

@@ -44,6 +44,20 @@ strip = 0
 bin = { btm = "btm" }
 
 [[tool]]
+name = "cadence"
+source = "github:cadence-typing/cadence@v0.1.0-rc.2"
+spec = "fc93fcca2f4681ca"
+version = "v0.1.0-rc.2"
+inferred = ["strip", "abi"]
+
+[tool.linux-x86_64]
+url = "https://github.com/cadence-typing/cadence/releases/download/v0.1.0-rc.2/cadence-0.1.0-rc.2-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "cc43e34d96e2c24474c8ecfa692bd01a2fb51bcd156f8e5ae319ffb415090095"
+tree = "0850a87ea59e68e5bd53b9fa624f99f8cc85a9e1d2f68a000805060bf5414fe2"
+strip = 1
+bin = { cadence = "cadence" }
+
+[[tool]]
 name = "cli-conda"
 source = "conda:helix"
 spec = "dccc1bacf761ff88"
@@ -126,6 +140,20 @@ packages = [
   { name = "tzdata", version = "2026e", build = "h5d301ff_0", url = "https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda", sha256 = "2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf" },
   { name = "zstd", version = "1.6.0", build = "h5c3369b_0", url = "https://conda.anaconda.org/conda-forge/linux-64/zstd-1.6.0-h5c3369b_0.conda", sha256 = "9be09472e95d66a2785b4cea74e7705b3da1e31202d5fcf6127aaa4d8557eb61" },
 ]
+
+[[tool]]
+name = "d2"
+source = "github:terrastruct/d2@v0.10.1"
+spec = "358a4749b49d9dec"
+version = "v0.10.1"
+inferred = ["strip", "abi"]
+
+[tool.linux-x86_64]
+url = "https://github.com/terrastruct/d2/releases/download/v0.10.1/d2-v0.10.1-linux-amd64.tar.gz"
+sha256 = "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403"
+tree = "dbf6e4274db85e1a380d08e0312c0c5c435df752f5216b900e2f8f6fa8ce7fbf"
+strip = 1
+bin = { d2 = "bin/d2" }
 
 [[tool]]
 name = "delta"
@@ -563,6 +591,20 @@ sha256 = "bbd7a358c8450613177359bfbcc4bdbba68c98835311c5e424053a005610c9d2"
 tree = "237702e85cff7d16bc263b0317a34cbdb8ae625e059233c6f0e9c6e053bf19f2"
 strip = 0
 bin = { tuicr = "tuicr" }
+
+[[tool]]
+name = "typst"
+source = "github:typst/typst@v0.15.1"
+spec = "e7d79839844f82f5"
+version = "v0.15.1"
+inferred = ["asset", "strip", "bin", "abi"]
+
+[tool.linux-x86_64]
+url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
+sha256 = "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
+tree = "7d2e2b78b35fc824cb02a03bcda4e1893949418c839dea2bdcdb36fa4f7f8523"
+strip = 1
+bin = { typst = "typst" }
 
 [[tool]]
 name = "worktrunk"

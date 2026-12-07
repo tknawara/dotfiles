@@ -5,6 +5,8 @@ schema = 1
 atuin = "github:atuinsh/atuin@v18.25.1"
 bat = "github:sharkdp/bat@v0.27.0"
 bottom = "github:ClementTsang/bottom@0.15.0"
+cadence = { github = "cadence-typing/cadence", version = "v0.1.0-rc.2", asset = "cadence-*-x86_64-unknown-linux-musl.tar.gz", bin = ["cadence"] }
+d2 = { github = "terrastruct/d2", version = "v0.10.1", asset = "d2-*-linux-amd64.tar.gz", bin = ["d2"] }
 delta = "github:dandavison/delta@0.23.0"
 dust = "github:bootandy/dust@v1.2.8"
 eza = "github:eza-community/eza@v0.23.5"
@@ -26,6 +28,7 @@ starship = "github:starship/starship@v1.27.0"
 strop = "github:stropdev/strop@v0.80.0"
 tpm = "git:https://github.com/tmux-plugins/tpm@e261deb1b47614eed3400089ce7197dc68acc4eb"
 tuicr = "github:agavra/tuicr@v0.30.0"
+typst = "github:typst/typst@v0.15.1"
 worktrunk = "github:max-sixty/worktrunk@v0.83.0"
 xh = "github:ducaale/xh@v0.26.3"
 yazi = "github:sxyazi/yazi@v26.9.1"

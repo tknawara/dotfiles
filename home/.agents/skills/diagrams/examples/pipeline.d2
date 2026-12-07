@@ -1,0 +1,23 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 8
+    pad: 24
+  }
+}
+direction: right
+
+classes: {
+  step: {
+    style.border-radius: 10
+  }
+}
+
+writer: Author {shape: person}
+source: Editable source {class: step}
+render: Local renderer {class: step}
+figure: Figure.svg {shape: page}
+
+writer -> source: edits
+source -> render: feeds
+render -> figure: exports

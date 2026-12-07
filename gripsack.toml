@@ -83,10 +83,12 @@ PYTHONPYCACHEPREFIX = "~/.cache/python"
 "~/.config/tmux/tmux.conf"         = { link = "configs/tmux/tmux.conf" }
 "~/.config/tmux/plugins/tpm"       = { tool = "tpm" }
 "~/.config/tuicr/config.toml"      = { link = "configs/tuicr/config.toml" }
+"~/.config/worktrunk/config.toml"  = { link = "configs/worktrunk/config.toml" }
 "~/.config/yazi"                   = { link = "configs/yazi" }
 "~/.local/lib/bash/libflyline.so"  = { tool = "flyline", path = "libflyline.so.1.11.0" }
 "~/.claude/statusline.sh"          = { link = "configs/claude/statusline.sh" }
 "~/.claude/settings.json"          = { copy = "configs/claude/settings.json" }
+"~/.pi/agent/themes/claude-code.json" = { link = "configs/pi/themes/claude-code.json" }
 "~/.bashrc"                        = { block = "configs/shell/bashrc.sh" }
 "~/.profile"                       = { block = "configs/shell/profile.sh" }
 

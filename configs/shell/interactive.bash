@@ -37,6 +37,9 @@ cppenv() {
 # --- zoxide: `cd` learns your directories (`cdi` for the interactive picker)
 __cached_init zoxide zoxide init bash --cmd cd
 
+# --- worktrunk: `wt switch` cd's this shell into the worktree it creates or opens
+__cached_init wt wt config shell init bash
+
 # --- atuin history, driven by flyline's key bindings
 if __cached_init atuin atuin init bash --disable-up-arrow --disable-ctrl-r && [[ $(type -t flyline) == builtin ]]; then
   flyline key bind Ctrl+r 'always=runBashCommand(__atuin_widget_run)+submitOrNewline'

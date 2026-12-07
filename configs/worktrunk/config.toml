@@ -1,0 +1,12 @@
+# worktrunk (wt) user config. Deployed by gripsack (dotfiles/configs/worktrunk/config.toml).
+# Approvals live in approvals.toml next to this file, which wt owns.
+#
+# Worktrees are siblings of the main checkout, named <repo>-<branch>, the
+# ~/workspace convention (see ~/workspace/AGENTS.md):
+#   ~/workspace/gripsack + perf/656-lock-transfers -> ~/workspace/gripsack-perf-656-lock-transfers
+#
+#   wt switch -c <branch>      create a branch + worktree and cd into it
+#   wt switch <branch>         cd into an existing worktree (creates it if the branch exists)
+#   wt list                    every worktree with its status
+#   wt remove                  remove the current worktree (run `wip snapshot` first if it holds work)
+worktree-path = "{{ repo_path }}/../{{ repo }}-{{ branch | sanitize }}"

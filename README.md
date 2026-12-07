@@ -31,6 +31,7 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | everything else | yazi, tmux + TPM, htop, fastfetch, herdr |
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | claude code | statusline (same retro style), settings (tracked copy) |
+| pi | Claude Code–inspired theme (select `claude-code` in `/settings`; Pi's local settings and authentication are not managed) |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
 
 ## Maintaining the profile

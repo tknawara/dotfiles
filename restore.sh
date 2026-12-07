@@ -5,7 +5,7 @@ cd -- "$(dirname -- "$(realpath -- "$0")")"
 export PATH="$HOME/.local/bin:$PATH"
 
 case ${1:-profile} in
-  profile)
+  profile|check)
     [[ $EUID != 0 ]] || { echo 'Run as the desktop user.' >&2; exit 1; }
     # Match this checkout's TypeScript SDK until the static workspace migration lands.
     version=$(/usr/bin/python3 - <<'PY'
@@ -26,6 +26,7 @@ PY
         GRIPSACK_BIN="$bin" sh "$installer" --version "$version"
       fi
     fi
+    if [[ ${1:-profile} == check ]]; then exec "$grip" check; fi
     "$grip" trust inspect
     "$grip" check
     "$grip" plan personal
@@ -46,5 +47,5 @@ PY
     codex --version
     claude --version
     ;;
-  *) echo 'Usage: ./restore.sh [profile|agents]' >&2; exit 2 ;;
+  *) echo 'Usage: ./restore.sh [profile|check|agents]' >&2; exit 2 ;;
 esac

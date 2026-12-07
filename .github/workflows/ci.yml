@@ -1,4 +1,4 @@
-name: ci
+name: Dotfiles install
 
 on:
   push:
@@ -6,15 +6,80 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      WSL_DISTRO_NAME: Ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: grip check
+      - name: Prepare an empty Linux home and a Windows theme directory
+        run: |
+          test_home=$(mktemp -d "$RUNNER_TEMP/dotfiles-home.XXXXXX")
+          {
+            echo "HOME=$test_home"
+            echo "XDG_CONFIG_HOME=$test_home/.config"
+            echo "XDG_DATA_HOME=$test_home/.local/share"
+            echo "XDG_CACHE_HOME=$test_home/.cache"
+            echo "XDG_STATE_HOME=$test_home/.local/state"
+          } >> "$GITHUB_ENV"
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /mnt/c/Users/tarek/.poshthemes
+
+      - name: Run the full workstation dotfiles installer
         env:
-          # authenticated api.github.com — anonymous rate limits flake
-          # on shared runners when linters or resolvers touch the API
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./restore.sh check
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./install.sh
+
+      - name: Verify the shell, tools and configuration
+        run: |
+          source "$HOME/.profile"
+          for tool in grip hx rg tmux python3; do
+            resolved=$(command -v "$tool")
+            echo "$tool -> $resolved"
+            test "$resolved" = "$HOME/.local/bin/$tool"
+          done
+          test "$(grip --version)" = 'grip 1.0.1'
+          codex --version
+          claude --version
+          hx --version
+          rg --version
+          tmux -V
+          python3 -IB -c 'import sys, numpy, pandas, polars, scipy, yaml; assert sys.version_info[:2] == (3, 13)'
+          cmp configs/helix/config.toml "$HOME/.config/helix/config.toml"
+          cmp configs/claude/settings.json "$HOME/.claude/settings.json"
+          theme=/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json
+          cmp configs/powershell/retro-amber.omp.json "$theme"
+          sha256sum "$HOME/.profile" "$HOME/.bashrc" "$theme" > "$RUNNER_TEMP/applied.sha256"
+
+      - name: Compile and run a C++23 program with the locked toolchain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          source "$HOME/.profile"
+          cat > "$RUNNER_TEMP/check.cpp" <<'CPP'
+          #include <expected>
+          int main() {
+              static_assert(__GNUC__ == 15);
+              std::expected<int, int> result{42};
+              return result.value() == 42 ? 0 : 1;
+          }
+          CPP
+          grip --home --locked run -e cpp -- g++ -std=c++23 "$RUNNER_TEMP/check.cpp" -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+
+      - name: Reinstall on the same home and check for drift
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ./install.sh
+          source "$HOME/.profile"
+          grip --home --locked plan wsl --check
+          sha256sum --check "$RUNNER_TEMP/applied.sha256"
+          git diff --exit-code -- gripsack.lock

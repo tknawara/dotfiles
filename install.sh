@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Install Tarek's Gripsack home from this checkout, as its owner.
+set -euo pipefail
+
+repo=$(dirname -- "$(realpath -- "$0")")
+export PATH="$HOME/.local/bin:$PATH"
+version=1.0.1
+
+stage() { printf '\n==> %s\n' "$1"; }
+usage() {
+  echo 'Usage: ./install.sh [all|profile|check|plan|agents]'
+  echo 'With no arguments, install the home environment, Codex CLI and Claude Code.'
+}
+
+mode=${1:-all}
+if (( $# > 1 )); then usage >&2; exit 2; fi
+case $mode in
+  --help|-h) usage; exit 0 ;;
+  all|profile|check|plan|agents) ;;
+  *) usage >&2; exit 2 ;;
+esac
+if (( EUID == 0 )); then echo 'Run as your Ubuntu user.' >&2; exit 1; fi
+
+installer=$(mktemp)
+trap 'rm -f -- "$installer"' EXIT
+
+install_agents() {
+  if ! command -v codex >/dev/null; then
+    stage 'Install Codex CLI'
+    curl -fsSL --retry 3 https://chatgpt.com/codex/install.sh -o "$installer"
+    sh "$installer"
+  fi
+  if ! command -v claude >/dev/null; then
+    stage 'Install Claude Code'
+    curl -fsSL --retry 3 https://claude.ai/install.sh -o "$installer"
+    bash "$installer"
+  fi
+  codex --version
+  claude --version
+}
+
+if [[ $mode == agents ]]; then
+  install_agents
+  exit 0
+fi
+
+if [[ ! -f $repo/gripsack.toml ]]; then
+  echo "Missing $repo/gripsack.toml. Check the dotfiles checkout." >&2
+  exit 1
+fi
+grip=$(command -v grip || true)
+if [[ -z $grip || $("$grip" --version) != "grip $version" ]]; then
+  stage "Install Gripsack $version"
+  curl -fsSL --retry 3 "https://github.com/gripsack-dev/gripsack/releases/download/core-v$version/install.sh" -o "$installer"
+  GRIPSACK_BIN="$HOME/.local/bin" sh "$installer" --version "$version"
+  grip="$HOME/.local/bin/grip"
+fi
+
+stage 'Register this checkout as the Gripsack home'
+"$grip" init --home "$repo"
+stage 'Check the manifest and lock'
+"$grip" --home --locked check
+if [[ $mode == check ]]; then exit 0; fi
+environment=default
+if [[ -n ${WSL_DISTRO_NAME:-} || -n ${WSL_INTEROP:-} ]]; then environment=wsl; fi
+stage "Preview the $environment environment"
+"$grip" --locked plan "$environment"
+if [[ $mode == plan ]]; then exit 0; fi
+stage "Apply the $environment environment"
+"$grip" --locked --verbose apply "$environment"
+"$grip" status
+if [[ $mode == all ]]; then install_agents; fi

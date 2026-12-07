@@ -81,12 +81,12 @@ function preview(diff, expanded = false, width = 100) {
 
 test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', () => {
   const handlers = {}, statuses = new Map();
-  let view, idle = true;
+  let view, idle = true, draft = '';
   footer({ on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
     getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
     exec: async () => ({ code: 0, stdout: 'retro' }) });
   const ctx = { mode: 'tui', cwd: '/repo', isIdle: () => idle, getContextUsage: () => undefined,
-    ui: { setFooter: fn => { view = fn({ requestRender() {} }, theme, {
+    ui: { getEditorText: () => draft, setFooter: fn => { view = fn({ requestRender() {} }, theme, {
       onBranchChange: () => () => {}, getExtensionStatuses: () => statuses }); } } };
   const render = width => view.render(width).map(stripTerminalSequences);
   handlers.session_start({}, ctx);
@@ -94,15 +94,15 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
     statuses.set('another', 'other status');
     const rows = render(100);
-    assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
+    assert.match(rows[1], /^agent · ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
     assert.equal(visibleWidth(rows[1]), 100);
     assert.equal(rows[2], 'other status');
     idle = false;
     for (const id of ['a', 'a', 'b']) handlers.tool_execution_start({ toolName: 'bash', toolCallId: id });
     handlers.tool_execution_start({ toolName: 'read', toolCallId: 'c' });
-    assert.match(render(100)[1], /^⏵⏵ working · 2 shells/);
+    assert.match(render(100)[1], /^agent · ⏵⏵ working · 2 shells/);
     handlers.tool_execution_end({ toolCallId: 'a' });
-    assert.match(render(100)[1], /^⏵⏵ working · 1 shell ·/);
+    assert.match(render(100)[1], /^agent · ⏵⏵ working · 1 shell ·/);
     const narrow = render(24);
     assert.ok(narrow.every(s => visibleWidth(s) <= 24));
     assert.match(narrow.join(' '), /66%/);
@@ -111,9 +111,12 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     idle = true;
     handlers.agent_settled();
     statuses.set('usage', 'usage err: unavailable');
-    assert.match(render(70)[1], /^ready · \/tasks for agents +usage err: unavailable$/);
+    assert.match(render(70)[1], /^agent · ready · \/tasks for agents +usage err: unavailable$/);
     statuses.clear();
-    assert.deepEqual(render(70).slice(1), ['ready · /tasks for agents']);
+    for (const [input, mode] of [['  !pwd', 'shell'], ['!!pwd', 'shell (no context)'], ['hello!', 'agent'], ['', 'agent']]) {
+      draft = input;
+      assert.deepEqual(render(70).slice(1), [`${mode} · ready · /tasks for agents`]);
+    }
     assert.deepEqual(render(0), []);
   } finally { handlers.session_shutdown(); }
 });

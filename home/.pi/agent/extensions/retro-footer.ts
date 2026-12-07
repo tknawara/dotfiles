@@ -93,7 +93,12 @@ export default function (pi: ExtensionAPI) {
           const statuses = footerData.getExtensionStatuses();
           const clean = (s: string) => s.replace(/[\r\n\t]/g, " ").trim();
           const working = !ctx.isIdle() || shells.size > 0;
-          const activity = [theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
+          // Mirror Pi's editor prefix, not an inferred permission mode. An agent-run
+          // bash tool affects the shell count, not what the user's next input means.
+          const draft = ctx.ui.getEditorText().trimStart();
+          const mode = draft.startsWith("!!") ? "shell (no context)" : draft.startsWith("!") ? "shell" : "agent";
+          const activity = [theme.fg(mode === "agent" ? "muted" : "bashMode", mode),
+            theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
             shells.size && `${shells.size} shell${shells.size === 1 ? "" : "s"}`,
             fleet && theme.fg("dim", "/tasks for agents")].filter(Boolean).join(" · ");
           lines.push(...statusRows(activity, clean(statuses.get("usage") ?? ""), width, theme));

@@ -12,6 +12,19 @@ grip plan                   # what would change, before anything moves
 grip apply                  # the whole environment, one atomic generation
 ```
 
+## Restore on a fresh workstation
+
+Run `./restore.sh profile` as your Linux user in this checkout. It selects the
+Gripsack CLI matching the SDK in `package.json`, inspects trust, checks and
+plans the personal profile, then applies it with the normal trust prompts.
+A different installed CLI keeps its own version. The committed lock supplies
+the tool pins. The Windows theme targets Tarek's WSL mount on C:.
+
+Run `./restore.sh agents` when ready for Codex CLI and Claude Code. It uses
+their native Linux installers for missing commands. Sign in as yourself on
+first launch. The personal profile owns the tracked Claude settings and
+status line. Credentials and agent sessions stay local.
+
 ## What's managed
 
 | | |

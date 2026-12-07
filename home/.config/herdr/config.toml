@@ -1,0 +1,7 @@
+# herdr: https://herdr.dev. Only settings that differ from herdr's defaults.
+
+[ui]
+# On WSL the default ("auto") draws herdr's own block cursor as cell content to
+# avoid ConPTY flicker, which hides Windows Terminal's bar cursor. "native" uses
+# the outer terminal's cursor, so its shape and blink setting carry through.
+host_cursor = "native"

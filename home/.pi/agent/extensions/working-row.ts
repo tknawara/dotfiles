@@ -4,11 +4,21 @@ import { truncateToWidth } from "@earendil-works/pi-tui";
 
 // Playful labels, not claims about what the model is doing.
 const verbs = ["Metamorphosing", "Percolating", "Untangling", "Simmering", "Tinkering", "Ruminating", "Spelunking", "Noodling"];
-const verbIntervalMs = 12_000;
+const tips = [
+  "/tree lets you revisit an earlier turn.",
+  "/hotkeys shows your active shortcuts.",
+  "/copy copies the last reply.",
+  "/session shows token use and session stats.",
+  "/name makes a session easier to find in /resume.",
+  "/fork starts a new session from an earlier prompt.",
+  "/reload picks up changes to skills, themes, and extensions.",
+];
+const rotationMs = 12_000;
 
 export default function (pi: ExtensionAPI) {
   const key = "claude-working-row";
   let nextVerb = Math.floor(Math.random() * verbs.length);
+  let nextTip = Math.floor(Math.random() * tips.length);
   let active = false;
   let output = 0;
   let thinkingSince: number | undefined;
@@ -26,6 +36,7 @@ export default function (pi: ExtensionAPI) {
     thinkingSince = undefined;
     const start = performance.now();
     const firstVerb = nextVerb;
+    const firstTip = nextTip;
     ctx.ui.setWorkingVisible(false);
     ctx.ui.setWidget(key, (tui, theme) => {
       const timer = setInterval(() => tui.requestRender(), 500);
@@ -38,10 +49,13 @@ export default function (pi: ExtensionAPI) {
           const thought = thinkingMs + (thinkingSince === undefined ? 0 : now - thinkingSince);
           if (thought >= 1000) stats.push(`thought for ${Math.floor(thought / 1000)}s`);
           const star = Math.floor(elapsed / 500) % 2 ? "✶" : "✽";
-          const index = (firstVerb + Math.floor(elapsed / verbIntervalMs)) % verbs.length;
+          const slot = Math.floor(elapsed / rotationMs);
+          const index = (firstVerb + slot) % verbs.length;
+          const tip = (firstTip + slot) % tips.length;
           nextVerb = (index + 1) % verbs.length;
+          nextTip = (tip + 1) % tips.length;
           const status = theme.fg("accent", `${star} ${verbs[index]}…`) + theme.fg("muted", ` (${stats.join(" · ")})`);
-          return [status, theme.fg("dim", "Tip: Use /usage to check your provider limits.")]
+          return [status, theme.fg("accent", "Tip: ") + theme.fg("muted", tips[tip])]
             .map(line => truncateToWidth(` ${line}`, width));
         },
         invalidate() {},

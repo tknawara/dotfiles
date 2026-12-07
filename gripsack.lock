@@ -470,11 +470,11 @@ bin = { rg = "rg" }
 [[tool]]
 name = "rust"
 source = "conda:rust@1.98.0"
-spec = "2efe82aea42872b6"
+spec = "6d06157a44b80ab0"
 version = "1.98.0"
 
 [tool.linux-x86_64]
-bin = { cargo = "bin/cargo", cargo-clippy = "bin/cargo-clippy", cargo-fmt = "bin/cargo-fmt", cc = "bin/gcc", clippy-driver = "bin/clippy-driver", rustc = "bin/rustc", rustdoc = "bin/rustdoc", rustfmt = "bin/rustfmt" }
+bin = { cargo = "bin/cargo", cargo-clippy = "bin/cargo-clippy", cargo-fmt = "bin/cargo-fmt", clippy-driver = "bin/clippy-driver", rust-cc = "bin/gcc", rustc = "bin/rustc", rustdoc = "bin/rustdoc", rustfmt = "bin/rustfmt" }
 glibc = "2.39"
 packages = [
   { name = "_openmp_mutex", version = "4.5", build = "20_gnu", url = "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda", sha256 = "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9" },

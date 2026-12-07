@@ -51,13 +51,13 @@ bin = ["python", "python3", "ipython", "pytest", "ruff"]
 glibc = "2.28"
 
 # Host Rust for quick builds and tests; gripsack's gates run the same 1.98.0
-# in Docker. rustc links through `cc`, so the prefix carries conda's gcc,
-# exposed only as `cc` (gcc/g++ for C++ stay in cppenv).
+# in Docker. The prefix carries conda's gcc as `rust-cc`, which [env] names as
+# cargo's linker and cc-rs's compiler (`cc`, gcc and g++ for C++ stay in cppenv).
 [tools.rust]
 conda = "rust"
 version = "1.98.0"
 with = ["gcc", "sysroot_linux-64=2.39"]
-bin = ["cargo", "rustc", "rustdoc", "rustfmt", "cargo-fmt", "cargo-clippy", "clippy-driver", { cc = "bin/gcc" }]
+bin = ["cargo", "rustc", "rustdoc", "rustfmt", "cargo-fmt", "cargo-clippy", "clippy-driver", { rust-cc = "bin/gcc" }]
 glibc = "2.39"
 
 # Process-scoped tools for cppenv. The clangd hook can reference the compiler
@@ -73,6 +73,8 @@ glibc = "2.39"
 EDITOR = "hx"
 VISUAL = "hx"
 PYTHONPYCACHEPREFIX = "~/.cache/python"
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "rust-cc"
+CC_x86_64_unknown_linux_gnu = "rust-cc"
 
 # Every file under home/ is linked to the same path under ~ (home/.config/fish/config.fish
 # -> ~/.config/fish/config.fish). [files] lists only the exceptions: tracked copies the

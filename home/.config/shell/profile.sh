@@ -7,6 +7,8 @@ if [ -z "${GRIPSACK_SHELL:-}" ]; then
   esac
 fi
 
-# Python bytecode goes to the cache, never into the immutable gripsack store
-export PYTHONPYCACHEPREFIX="$HOME/.cache/python"
-export EDITOR=hx VISUAL=hx
+# gripsack.toml's [env] (EDITOR, PYTHONPYCACHEPREFIX, the Rust linker, ...)
+# as the active generation wrote it.
+__grip_env=${GRIPSACK_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/gripsack}/current/session/env.sh
+[ -r "$__grip_env" ] && . "$__grip_env"
+unset __grip_env

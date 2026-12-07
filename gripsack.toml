@@ -88,8 +88,6 @@ CC_x86_64_unknown_linux_gnu = "rust-cc"
 # -> ~/.config/fish/config.fish). [files] lists only the exceptions: tracked copies the
 # application rewrites, blocks inside files the system owns, and files that come from tools.
 [files]
-# Pi resolves relative imports from the entry file's real path, not its symlink.
-"~/.pi/agent/extensions/user-prompt.ts" = "copy"
 "~/.config/nvim/lazy-lock.json"    = "copy"
 "~/.claude/settings.json"          = "copy"
 "~/.bashrc"                        = "block"

@@ -1,5 +1,7 @@
 # Sticky prompt: pin the turn being read, not the session tail
 
+Historical experiment; the profile now uses [Pi’s native prompt rendering](prompt-rendering.md).
+
 **Diagnosis.** On dotfiles `main` (`3083402`), `home/.pi/agent/extensions/user-prompt.ts:25–38,99–113` keeps one mutable preview: the last user on the branch, then the next `message_start`. Lines 65–97 sample *whether* the reader has detached, never *where*. Scrolling back across ten turns still shows turn ten; submitting or receiving a new user message can relabel history without moving the viewport. Changing polling frequency cannot fix it.
 
 **UX contract (recommendation).** Preserve the existing browsing-only/theme/toggle policy. Use the **unobscured document top**, not the bottom, newest visible user, or row after the overlay. For each rendered prompt card index `[start,end)` in transcript coordinates, find the last `start <= viewportTop`. Before the first card, or while any of that card remains at the top (`viewportTop < end`), show nothing. Otherwise show that card’s one-line preview. If the next card starts within the pin’s three screen rows, shrink or hide the pin rather than cover it. Following output, regular terminal scrollback, insufficient space or unknown mapping ⇒ no pin. The pin must not move the scroll offset or consume transcript layout rows. E.g. with A at `[3,6)`, B at `[23,26)`: top 4 → none; 12 → A even if B is visible farther down; 23–25 → none; 26 → B. Future C arriving while top stays 12 must not affect A.

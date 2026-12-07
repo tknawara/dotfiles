@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { DefaultResourceLoader, getMarkdownTheme, initTheme, UserMessageComponent } from '@earendil-works/pi-coding-agent';
+import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, UserMessageComponent } from '@earendil-works/pi-coding-agent';
 import { CombinedAutocompleteProvider, Editor, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
 import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
@@ -80,6 +80,51 @@ function preview(diff, expanded = false, width = 100) {
   assert.ok(lines.every(l => visibleWidth(l) <= width));
   return lines;
 }
+
+// Expected rows from a live Claude terminal, not snapshots of our renderer.
+const ccReference = version => readFile(new URL(`./fixtures/claude-code/claude-code-${version}.md`, import.meta.url), 'utf8');
+const painted = (view, width = 100) => view.render(width).map(line => stripTerminalSequences(line).trimEnd());
+const toolCtx = args => ({ args, cwd: process.cwd(), state: {}, outputPad: 1, keyHint: () => 'ctrl+o to expand' });
+const textResult = text => ({ content: [{ type: 'text', text }] });
+
+test('completed Bash matches the live 2.1.312 sample; expanded output and diagnostics stay native', async () => {
+  const ref = await ccReference('2.1.312');
+  const expected = ref.match(/```text\n(⏺ Bash\(for i[^`]+?)\n```/)[1].split('\n');
+  const base = createBashToolDefinition(process.cwd()), bash = resolveRenderer('bash', () => base);
+  const args = { command: 'for i in $(seq 1 12); do echo ...; done' }, ctx = toolCtx(args);
+  const result = textResult(Array.from({ length: 12 }, (_, i) => `preview line ${String(i + 1).padStart(2, '0')}`).join('\n') + '\n');
+  const render = (r, opts = {}, context = ctx) => bash.renderResult(r, { expanded: false, isPartial: false, ...opts }, theme, context);
+  const view = render(result);
+  assert.deepEqual([...painted(bash.renderCall(args, theme, ctx)), ...painted(view)], expected.map(s => s.replace(/^⏺/, '●')));
+  assert.deepEqual(painted(render(textResult('(no output)'))), ['  ⎿  (No output)']);
+  const wide = render(textResult('界'.repeat(60)));
+  assert.match(painted(wide, 25).at(-1), /… \+3 lines/); // 20 cols after the prefix, 6 wrapped rows
+  assert.ok(painted(wide, 80).length < 4);
+  for (const width of [0, 1, 6, 7]) assert.ok(wide.render(width).every(s => visibleWidth(s) <= width));
+  assert.match(painted(render(result, { expanded: true })).join('\n'), /preview line 12/);
+  for (const [r, opts, isError] of [
+    [textResult('fixture failure\nCommand exited with code 2'), {}, true],
+    [result, { isPartial: true }, false],
+    [{ ...result, details: { fullOutputPath: '/tmp/saved-output' } }, {}, false],
+    [{ ...result, details: { fullOutputError: 'no space' } }, {}, false],
+    [{ ...result, details: { truncation: { truncated: true, truncatedBy: 'lines', totalLines: 20, outputLines: 12 } } }, {}, false],
+    [{ content: [{ type: 'image', mimeType: 'image/png', data: '' }] }, {}, false],
+  ]) {
+    const context = { ...toolCtx(args), isError };
+    assert.deepEqual(painted(render(r, opts, context)), painted(base.renderResult(r, opts, theme, { ...context, state: {} })));
+  }
+});
+
+test('expanded Read titles match all three live 2.1.312 ranges but keep Pi file-content expansion', async () => {
+  const expected = (await ccReference('2.1.312')).split('\n').filter(s => s.startsWith('⏺ Read('));
+  const base = createReadToolDefinition(process.cwd()), read = resolveRenderer('read', () => base);
+  const titles = [{ limit: 3 }, { offset: 6 }, { offset: 5, limit: 4 }].map(range => {
+    const args = { path: '/tmp/cc-parity-sample.txt', ...range }, ctx = { ...toolCtx(args), expanded: true };
+    assert.match(painted(read.renderResult(textResult('full contents'), { expanded: true }, theme, ctx)).join('\n'), /full contents/);
+    return painted(read.renderCall(args, theme, ctx))[0];
+  });
+  assert.deepEqual(titles, expected.map(s => s.replace(/^⏺/, '●')));
+});
 
 test('workflow modes guard tool calls, including nested and overridden tools, and follow the branch', async () => {
   const handlers = {}, entries = [], statuses = new Map();
@@ -305,14 +350,16 @@ test('edits preserve syntax and text, and highlight words independently of the l
   assert.match(removed, /\x1b\[48;2;61;1;0m/);
   assert.match(removed, /\x1b\[48;2;92;2;0m/);
   assert.match(removed, /\x1b\[38;2;220;90;90m/);
+  const rewrite = preview('-1 alpha();\n+1 somethingCompletelyDifferent();').join('');
+  assert.doesNotMatch(rewrite, /\x1b\[48;2;(4;71;0|92;2;0)m/);
   preview(diff, false, 13);
 });
 
-test('Write and Edit share the addition palette and gutter layout without reporting overwrites as diffs', () => {
+test('Write matches the live ten-line preview and shares the Edit addition palette', async () => {
   const write = resolveRenderer('write', () => native);
-  const content = Array.from({ length: 18 }, (_, i) => `item${i + 1};`).join('\n') + '\n';
+  const content = Array.from({ length: 12 }, (_, i) => `item${i + 1};`).join('\n') + '\n';
   const render = opts => write.renderCall({ path: 'example.ts', content }, theme,
-    { outputPad: 1, state: {}, keyHint: () => 'expand', ...opts }).render(60);
+    { outputPad: 1, state: {}, keyHint: () => 'ctrl+o to expand', ...opts }).render(60);
   const written = render({});
   const row = written.find(l => stripTerminalSequences(l).includes('item1;'));
   const inserted = preview('+ 1 item1;', false, 60).find(l => stripTerminalSequences(l).includes('item1;'));
@@ -322,13 +369,15 @@ test('Write and Edit share the addition palette and gutter layout without report
     assert.match(line, /\x1b\[38;2;80;200;80m/); // Same green gutter
   }
   const collapsed = written.map(stripTerminalSequences).join('\n');
-  assert.match(collapsed, /18 lines written/);
-  assert.match(collapsed, /2 more lines/);
-  assert.doesNotMatch(collapsed, /item17|\+18/);
-  assert.match(render({ expanded: true }).map(stripTerminalSequences).join(''), /item18;/);
+  assert.match(collapsed, /12 lines written/);
+  const hint = (await ccReference('2.1.288')).match(/ten numbered lines and ends with `([^`]+)`/)[1];
+  assert.ok(collapsed.includes(hint));
+  assert.match(collapsed, /item10;/);
+  assert.doesNotMatch(collapsed, /item11|\+12/);
+  assert.match(render({ expanded: true }).map(stripTerminalSequences).join(''), /item12;/);
   for (const opts of [{ isPartial: true }, { isError: true }]) {
     const unfinished = render(opts).join('');
-    assert.match(stripTerminalSequences(unfinished), /18 lines in preview/);
+    assert.match(stripTerminalSequences(unfinished), /12 lines in preview/);
     assert.doesNotMatch(unfinished, /\x1b\[48;2;2;40;0m/);
   }
 });

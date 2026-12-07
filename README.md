@@ -43,6 +43,8 @@ The theme in `home/.pi/agent/themes/claude-code.json` maps Claude Code 2.1.337's
 
 **Code colors:** The theme uses Claude Code 2.1.337’s dark Monokai Extended foregrounds. `home/.pi/agent/extensions/claude-syntax.ts` applies them to the scopes Pi recognizes in Markdown code fences and tool previews: declarations such as `const` are cyan, `return` is pink, parameters are orange, and comments are muted olive. Untagged code is off-white; prose stays white. Pi still uses its own language grammars, so it need not classify every token exactly as Claude does. Other themes keep Pi’s native highlighting.
 
+**Tool previews:** Successful Bash calls show the first three wrapped rows, and Write previews show ten source lines. Press **Ctrl+O** (or your configured expand key) for full output. See [the fixture comparison](research/claude-code-parity.md) for what matches Claude Code and what stays native to Pi.
+
 **Pastes:** Pi 1.8 collapses large bracketed pastes in the editor (over 10 lines or 1,000 characters) and expands them on submit. The transcript shows the full Markdown on a continuous `userMessageBg` background, including blank lines. There is no custom scrollback pin or transcript truncation. [Why we use native prompt rendering](research/prompt-rendering.md).
 
 **Path completion:** Type `@directory/` to browse its immediate children, then a few letters of the filename to filter fuzzily. For example, `@/mnt/c/Users/tarek/Downloads/scr1947` can match `Screenshot 2026-12-07 194716.png`. Downloads lists newest files first; other directories list folders first. Paths with spaces are quoted on insertion. Bare `@name`, slash commands and ordinary Tab completion still use Pi’s native provider.

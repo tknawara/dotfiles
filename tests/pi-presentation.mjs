@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { DefaultResourceLoader, initTheme } from '@earendil-works/pi-coding-agent';
+import { DefaultResourceLoader, getMarkdownTheme, initTheme } from '@earendil-works/pi-coding-agent';
 import { colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
+import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
 import userPrompt from '../home/.pi/agent/extensions/user-prompt.ts';
 
@@ -77,6 +78,49 @@ test('theme separates brand, UI accents and secondary output', () => {
     assert.equal(theme.getThinkingBorderColor(level)('─'), theme.fg('border', '─'));
   }
   assert.equal(colorToHex(theme.colors.border), '#888888');
+});
+
+test('Claude syntax matches in Markdown, Write and Edit; reload and theme switches are reversible', () => {
+  const handlers = {};
+  const ui = { theme };
+  const start = () => {
+    syntax({ on: (event, cb) => { handlers[event] = cb; } });
+    handlers.session_start({}, { mode: 'tui', ui });
+  };
+  const source = 'function greet(name: string) { const n = 42; return "hi"; } // hello';
+  const highlight = (s = source, lang = 'ts') => getMarkdownTheme().highlightCode(s, lang)[0];
+  const native = highlight();
+  try {
+    start();
+    const md = highlight();
+    assert.equal(stripTerminalSequences(md), source);
+    const write = resolveRenderer('write', () => ({ renderCall() {}, renderResult() {} }));
+    const writeLines = write.renderCall({ path: 'a.ts', content: source }, theme,
+      { outputPad: 1, state: {}, keyHint: () => 'expand' }).render(110);
+    const editLines = preview(`+1 ${source}`, false, 110);
+    for (const rendered of [md, writeLines.join('\n'), editLines.join('\n')]) {
+      for (const [token, rgb] of [['function', '102;217;239'], ['const', '102;217;239'],
+        ['return', '249;38;114'], ['name:', '253;151;31'], ['greet', '166;226;46'],
+        ['string', '166;226;46'], ['42', '190;132;255'], ['"hi"', '230;219;116'],
+        ['// hello', '117;113;94'], [' n = ', '248;248;242']]) {
+        assert.ok(rendered.includes(`\x1b[38;2;${rgb}m${token}`), `expected ${token} in ${rgb}`);
+      }
+    }
+    assert.ok(highlight('{"key": true}', 'json').includes('\x1b[38;2;166;226;46m"key"'));
+    const escaped = 'const html = \'<span class="hljs-keyword">const</span>&\';';
+    assert.equal(stripTerminalSequences(highlight(escaped)), escaped);
+    assert.ok(highlight(escaped).includes(`\x1b[38;2;230;219;116m${escaped.slice(13, -1)}`));
+    assert.equal(stripTerminalSequences(highlight(source, 'not-a-language')), source);
+    ui.theme = { name: 'dark' };
+    assert.equal(highlight(), native);
+    ui.theme = theme;
+    handlers.session_shutdown();
+    start();
+    assert.equal(highlight(), md);
+  } finally {
+    handlers.session_shutdown();
+  }
+  assert.equal(highlight(), native);
 });
 
 test('edits preserve syntax and text, and highlight words independently of the line', () => {

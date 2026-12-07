@@ -1,6 +1,6 @@
 // A transient status above the editor, not a message in the model's transcript.
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth } from "@earendil-works/pi-tui";
+import { parseColor, truncateToWidth } from "@earendil-works/pi-tui";
 
 // Playful labels, not claims about what the model is doing.
 const verbs = ["Metamorphosing", "Percolating", "Untangling", "Simmering", "Tinkering", "Ruminating", "Spelunking", "Noodling"];
@@ -14,6 +14,7 @@ const tips = [
   "/reload picks up changes to skills, themes, and extensions.",
 ];
 const rotationMs = 12_000;
+const shimmer = parseColor("#eb9f7f"); // Claude dark's claudeShimmer; no native Pi role.
 
 export default function (pi: ExtensionAPI) {
   const key = "claude-working-row";
@@ -54,7 +55,12 @@ export default function (pi: ExtensionAPI) {
           const tip = (firstTip + slot) % tips.length;
           nextVerb = (index + 1) % verbs.length;
           nextTip = (tip + 1) % tips.length;
-          const status = theme.fg("accent", `${star} ${verbs[index]}…`) + theme.fg("muted", ` (${stats.join(" · ")})`);
+          const label = `${star} ${verbs[index]}…`;
+          // Sweep a short highlight across the brand-colored label, then rest for two frames.
+          const i = Math.floor(elapsed / 500) % (label.length + 2);
+          const status = theme.fg("customMessageLabel", label.slice(0, i)) +
+            theme.style(label.slice(i, i + 3), { fg: shimmer }) +
+            theme.fg("customMessageLabel", label.slice(i + 3)) + theme.fg("muted", ` (${stats.join(" · ")})`);
           return [status, theme.fg("accent", "Tip: ") + theme.fg("muted", tips[tip])]
             .map(line => truncateToWidth(` ${line}`, width));
         },

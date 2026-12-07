@@ -56,6 +56,8 @@ jobs:
           for file in home/.pi/agent/{extensions/*.ts,themes/*.json}; do
             cmp "$file" "$HOME/${file#home/}"
           done
+          cmp home/.pi/agent/extensions/subagent/config.json "$HOME/.pi/agent/extensions/subagent/config.json"
+          bash tests/check-pi.sh
           hx --version
           rg --version
           tmux -V

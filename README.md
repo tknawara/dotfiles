@@ -34,8 +34,16 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | rust | conda-forge Rust 1.98.0 (cargo, rustfmt, clippy) with `cc` from conda gcc for linking; the same version gripsack's Docker gates use |
 | claude code | statusline (same retro style), settings (tracked copy) |
-| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, subtly shaded `❯` user messages, a one-line preview of your latest prompt at the top only while scrolled away from live output in fullscreen mode (toggle with `/pin-prompt`), rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); Pi's local settings and authentication are not managed |
+| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, a live `❯` prompt and subtly shaded submitted messages, a one-line preview of your latest prompt at the top only while scrolled away from live output in fullscreen mode (toggle with `/pin-prompt`), rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); Pi's local settings and authentication are not managed |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
+
+## Pi: colors and live agents
+
+The theme in `home/.pi/agent/themes/claude-code.json` maps Claude Code 2.1.337's dark roles to Pi: terracotta for the working indicator, periwinkle (`#b1b9f9`) for suggestions and inline code, gray for secondary text, and white for prose. The normal prompt border stays gray (`#888888`) regardless of reasoning level; the footer shows the level. [Anthropic's token reference](https://code.claude.com/docs/en/terminal-config#match-the-color-theme) describes the roles, not a Pi theme. Markdown, reasoning levels and syntax highlighting are Pi mappings. Tool headings use the same filled dot for pending (blinking gray), success (green), and failure (red); error text stays visible. The `❯` in the editor is decoration, not part of the text you submit. The renderer uses separate line and word backgrounds for paired edits; the retro footer intentionally matches this workstation's custom Claude footer.
+
+**Watch subagents:** while agents run, look just below the editor, above the retro footer. The pinned `pi-subagents` package owns the live rows and keyboard focus; the footer doesn't read transcripts or launch agents. Background work uses the compact rows layout. With an empty prompt, press **↓** or **←** to open FleetView, **↑/↓** or **j/k** to select an agent, **Enter** to inspect, and **Esc** to go back. Claude's **`/tasks`** command is an alias here for **`/subagents-fleet`**: it opens the live subagent inspector directly, including recent children (not background shell jobs). The inspector shows the selected child's transcript/tool activity. Close it to return to your prompt; this doesn't stop the child.
+
+After changing the theme or renderers, run `bash tests/check-pi.sh` with the managed Pi install (or set `PI_TEST_MODULES` to its `node_modules` directory). The checks exercise Pi's theme loader and actual terminal components without sending prompts. Deploy with `./install.sh profile`, then `/reload`.
 
 ## Drawing with agents
 

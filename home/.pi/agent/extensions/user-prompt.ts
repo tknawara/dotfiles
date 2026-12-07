@@ -1,6 +1,6 @@
 // Style user messages and show the latest prompt at the top only when browsing fullscreen history.
 import type { UserMessage } from "@earendil-works/pi-ai";
-import { parseSkillBlock, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { CustomEditor, parseSkillBlock, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { type OverlayHandle, replaceControlCharacters, stripTerminalSequences, truncateToWidth } from "@earendil-works/pi-tui";
 
 function preview(message: UserMessage): string {
@@ -39,6 +39,29 @@ export default function (pi: ExtensionAPI) {
   pi.on("session_start", (event, ctx) => {
     if (ctx.mode !== "tui") return;
     ui = ctx.ui;
+    // Decorate the native editor gutter, never the buffer (history, paste, slash commands
+    // and Fleet's empty-prompt navigation must all see exactly what the user typed).
+    // Leave another extension's custom editor alone; its layout is not ours to decorate.
+    if (!ctx.ui.getEditorComponent()) {
+      class PromptEditor extends CustomEditor {
+        private requestedPadding = 0;
+        override setPaddingX(padding: number) {
+          this.requestedPadding = padding;
+          super.setPaddingX(ctx.ui.theme.name === "claude-code" ? Math.max(2, padding) : padding);
+        }
+        override render(width: number) {
+          const active = ctx.ui.theme.name === "claude-code";
+          super.setPaddingX(active ? Math.max(2, this.requestedPadding) : this.requestedPadding);
+          const lines = super.render(width);
+          // Row 0 is Pi's border. On very narrow terminals Pi clamps away the gutter.
+          if (!active || width < 5 || !lines[1]?.startsWith("  ")) return lines;
+          const decorated = [...lines];
+          decorated[1] = "❯" + lines[1].slice(1); // Same terminal foreground as the input.
+          return decorated;
+        }
+      }
+      ctx.ui.setEditorComponent((tui, theme, keys) => new PromptEditor(tui, theme, keys, { embedWorkingStatus: true }));
+    }
     // A zero-height widget supplies the session's TUI and owns the overlay lifetime.
     ctx.ui.setWidget(key, tui => {
       let overlay: OverlayHandle | undefined;

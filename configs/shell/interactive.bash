@@ -29,11 +29,9 @@ type -P procs >/dev/null && alias ps='procs'
 type -P xh    >/dev/null && alias http='xh'
 # grep/find keep POSIX syntax for pasted commands; reach for rg / fd directly.
 
-# --- `cppenv`: a subshell with the gcc 15 toolchain (the `cpp` environment in
-#     gripsack.ts) ahead of Ubuntu's gcc 13, in the current directory. `exit`
-#     to leave. Needs grip >= 0.62 (exits cleanly under a job-control shell).
+# Enter the home workspace's GCC 15 environment in the current directory.
 cppenv() {
-  grip shell --repo ~/dotfiles cpp "$@"
+  grip --home shell -e cpp "$@"
 }
 
 # --- zoxide: `cd` learns your directories (`cdi` for the interactive picker)

@@ -1,0 +1,100 @@
+# Tarek's terminal environment for Linux x86_64.
+schema = 1
+
+[tools]
+atuin = "github:atuinsh/atuin@v18.25.1"
+bat = "github:sharkdp/bat@v0.27.0"
+bottom = "github:ClementTsang/bottom@0.15.0"
+delta = "github:dandavison/delta@0.23.0"
+dust = "github:bootandy/dust@v1.2.8"
+eza = "github:eza-community/eza@v0.23.5"
+fastfetch = { github = "fastfetch-cli/fastfetch", version = "2.71.0", bin = ["fastfetch"] }
+fd = "github:sharkdp/fd@v10.5.2"
+fish = "github:fish-shell/fish-shell@4.9.3"
+flyline = { github = "HalFrgrd/flyline", version = "v1.11.0", asset = "libflyline-*-x86_64-unknown-linux-gnu.tar.gz", bin = [] }
+gh-dash = "github:dlvhdr/gh-dash@v4.27.0"
+gitui = "github:gitui-org/gitui@v0.28.1"
+herdr = "github:herdrdev/herdr@v0.9.5"
+hunk = "github:modem-dev/hunk@v0.25.0"
+hyperfine = "github:sharkdp/hyperfine@v2.0.0"
+lazygit = "github:jesseduffield/lazygit@v0.67.0"
+nvim = "github:neovim/neovim@v0.12.6"
+procs = "github:dalance/procs@v0.14.12"
+ripgrep = "github:BurntSushi/ripgrep@16.0.0"
+sd = "github:chmln/sd@v1.1.0"
+starship = "github:starship/starship@v1.27.0"
+strop = "github:stropdev/strop@v0.80.0"
+tpm = "git:https://github.com/tmux-plugins/tpm@e261deb1b47614eed3400089ce7197dc68acc4eb"
+tuicr = "github:agavra/tuicr@v0.30.0"
+worktrunk = "github:max-sixty/worktrunk@v0.83.0"
+xh = "github:ducaale/xh@v0.26.3"
+yazi = "github:sxyazi/yazi@v26.9.1"
+zoxide = "github:ajeetdsouza/zoxide@v0.10.0"
+
+# Keep the editor and terminal programs together in one conda-forge prefix.
+# Bash belongs to the prefix but the user's interactive shell stays /bin/bash.
+[tools.cli-conda]
+conda = "helix"
+with = ["tmux", "htop", "gh", "bash"]
+bin = ["hx", "tmux", "htop", "gh"]
+glibc = "2.28"
+
+[tools.python]
+conda = "python"
+version = "3.13"
+with = [
+  "numpy", "pandas", "polars", "scipy", "httpx", "requests", "rich", "typer",
+  "pyyaml", "yaml=0.2.5", "tomli-w", "jinja2", "beautifulsoup4", "openpyxl",
+  "tabulate", "tqdm", "ipython", "pytest", "ruff",
+]
+bin = ["python", "python3", "ipython", "pytest", "ruff"]
+glibc = "2.28"
+
+# Process-scoped tools for cppenv. The clangd hook can reference the compiler
+# in this prefix without putting it on the normal shell's PATH.
+[environments.cpp.tools.cpp-toolchain]
+conda = "gcc"
+version = "15"
+with = ["gxx=15", "cmake", "ninja", "make", "sysroot_linux-64=2.39"]
+bin = ["gcc", "g++", { cc = "bin/gcc" }, { "c++" = "bin/g++" }, "cmake", "ninja", "make"]
+glibc = "2.39"
+
+[env]
+EDITOR = "hx"
+VISUAL = "hx"
+PYTHONPYCACHEPREFIX = "~/.cache/python"
+
+# Repository trees expand to individual files so application-owned files can
+# live alongside them. Neovim and Claude write their own local settings copies.
+[files]
+"~/.config/atuin"                  = { link = "configs/atuin" }
+"~/.config/bat/config"             = { link = "configs/bat/config" }
+"~/.config/fish"                   = { link = "configs/fish" }
+"~/.config/gh-dash"                = { link = "configs/gh-dash" }
+"~/.config/gitui"                  = { link = "configs/gitui" }
+"~/.config/helix"                  = { link = "configs/helix" }
+"~/.config/lazygit/config.yml"     = { link = "configs/lazygit/config.yml" }
+"~/.config/nvim"                   = { link = "configs/nvim" }
+"~/.config/nvim/lazy-lock.json"    = { copy = "configs/nvim-lock/lazy-lock.json" }
+"~/.config/retro-prompt"           = { link = "configs/retro-prompt" }
+"~/.config/shell/interactive.bash" = { link = "configs/shell/interactive.bash" }
+"~/.config/shell/profile.sh"       = { link = "configs/shell/profile.sh" }
+"~/.config/starship/starship.toml" = { link = "configs/starship/starship.toml" }
+"~/.config/tmux/tmux.conf"         = { link = "configs/tmux/tmux.conf" }
+"~/.config/tmux/plugins/tpm"       = { tool = "tpm" }
+"~/.config/tuicr/config.toml"      = { link = "configs/tuicr/config.toml" }
+"~/.config/yazi"                   = { link = "configs/yazi" }
+"~/.local/lib/bash/libflyline.so"  = { tool = "flyline", path = "libflyline.so.1.11.0" }
+"~/.claude/statusline.sh"          = { link = "configs/claude/statusline.sh" }
+"~/.claude/settings.json"          = { copy = "configs/claude/settings.json" }
+"~/.bashrc"                        = { block = "configs/shell/bashrc.sh" }
+"~/.profile"                       = { block = "configs/shell/profile.sh" }
+
+[environments.wsl.files]
+"/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json" = { copy = "configs/powershell/retro-amber.omp.json" }
+
+[hooks]
+clangd-gcc15 = { run = "hooks/clangd-gcc15.bash", env = { CPP_GXX = { tool = "cpp-toolchain", path = "bin/g++" } } }
+
+[home]
+keep_generations = 20

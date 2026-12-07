@@ -1,29 +1,24 @@
-# dotfiles — powered by [gripsack](https://gripsack.dev)
+# Tarek's dotfiles
 
-My whole terminal environment in one repo: every tool from a pinned public
-source, every config file, deployed into gripsack's hash-addressed store with
-generations and instant rollback.
+## Install
+
+Inside Ubuntu, as your normal user, run this from the dotfiles checkout:
 
 ```bash
-curl -fsSL https://gripsack.dev/install.sh | sh   # grip ≥ 0.58
-grip trust inspect          # review, then approve with the printed digests
-grip check                  # validate everything, zero side effects
-grip plan                   # what would change, before anything moves
-grip apply                  # the whole environment, one atomic generation
+./install.sh && exec bash -l
 ```
 
-## Restore on a fresh workstation
+On a new machine, clone the repo first:
 
-Run `./restore.sh profile` as your Linux user in this checkout. It selects the
-Gripsack 0.63.0 CLI used to produce this lock, inspects trust, checks and
-plans the personal profile, then applies it with the normal trust prompts.
-A different installed CLI keeps its own version. The committed lock supplies
-the tool pins. The Windows theme targets Tarek's WSL mount on C:.
+```bash
+mkdir -p ~/workspace
+git clone https://github.com/tknawara/dotfiles.git ~/workspace/dotfiles
+cd ~/workspace/dotfiles
+```
 
-Run `./restore.sh agents` when ready for Codex CLI and Claude Code. It uses
-their native Linux installers for missing commands. Sign in as yourself on
-first launch. The personal profile owns the tracked Claude settings and
-status line. Credentials and agent sessions stay local.
+The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex and Claude Code CLIs using their native installers. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
+
+On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To preview the locked changes, run `./install.sh plan`. After installation, `grip status` shows the active generation and `command -v hx rg tmux` shows which executables your shell uses.
 
 ## What's managed
 
@@ -38,22 +33,9 @@ status line. Credentials and agent sessions stay local.
 | claude code | statusline (same retro style), settings (tracked copy) |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
 
-## Layout
+## Maintaining the profile
 
-- `gripsack.ts` — the workspace: packages + one `personal` profile
-- `profiles/lib.ts` — tiny helpers (`release`, `link`, `linkTree`, `copy`, `binLinks`)
-- `profiles/tools.ts` — GitHub-release tools, one line-group each
-- `profiles/conda.ts` — conda-forge environments (CLI tools, Python)
-- `profiles/shell.ts` — flyline, the bashrc/profile managed blocks, TPM
-- `configs/` — config payloads, deployed by reference
-- `gripsack.lock` — every pin; commit it. `grip update` moves them.
-
-## Notes
-
-- Release binaries are linked straight into `~/.local/bin` (no launcher hop);
-  conda commands get 2-line exec wrappers into their realized prefix from a
-  `post_link` hook so `$ORIGIN` rpaths keep working.
-- gcc 15 (+ cmake, ninja, make) is the `cpp` environment, not part of the
-  profile: Ubuntu's gcc 13 stays the system compiler. `cppenv` opens a
-  subshell in the current directory with gcc 15 first on `PATH` (`exit` to
-  leave). Its sysroot is pinned to the host glibc (2.39); see `profiles/conda.ts`.
+- `gripsack.toml` declares the tools, environments and file destinations. `configs/` holds the settings and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
+- `gripsack.lock` records exact artifacts and Conda packages. To change a pinned GitHub release, edit its version in the manifest, run `grip lock`, review the diff, and commit both files. Installs use the committed lock.
+- `cppenv` opens the GCC 15 environment in the current directory. For a single command, use `grip --home --locked run -e cpp -- g++ --version`. Exit the shell to return to the host compiler.
+- `grip plan` reports drift. Review any conflicting local file before authorizing a takeover of that path. If Gripsack reports legacy 0.x state (E0502), preserve the old state and deployed files before migrating them. [Gripsack migration guide](https://github.com/gripsack-dev/gripsack/wiki/Migrating-to-1.0)

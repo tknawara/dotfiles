@@ -12,6 +12,7 @@ import footer from '../home/.pi/agent/extensions/retro-footer.ts';
 import workingRow from '../home/.pi/agent/extensions/working-row.ts';
 import workflow from '../home/.pi/agent/extensions/workflow-mode.ts';
 import paths from '../home/.pi/agent/extensions/path-completion.ts';
+import promptMarker from '../home/.pi/agent/extensions/prompt-marker.ts';
 
 const agentDir = resolve('home/.pi/agent');
 process.env.PI_CODING_AGENT_DIR = agentDir;
@@ -183,6 +184,23 @@ test('working row nests a muted tip, leaves a row below it and compacts actual u
     assert.ok(widget.render(12).every(line => visibleWidth(line) <= 12));
   } finally { handlers.agent_settled({}, ctx); }
   assert.equal(widget, undefined);
+});
+
+test('Claude input marker occupies only the first gutter cell, never the draft', () => {
+  let factory;
+  const ui = { theme, getEditorComponent: () => undefined, setEditorComponent: make => { factory = make; } };
+  promptMarker({ on: (_, start) => start({}, { mode: 'tui', ui }) });
+  const editor = factory({ terminal: { rows: 24 }, requestRender() {} }, { borderColor: s => s }, {});
+  assert.match(editor.render(30)[1], /^❯ /);
+  assert.equal(editor.getText(), '');
+  editor.setText('界abc\n/tasks');
+  const rows = editor.render(20).map(stripTerminalSequences);
+  assert.match(rows[1], /^❯ 界abc/);
+  assert.match(rows[2], /^  \/tasks/);
+  assert.equal(editor.getText(), '界abc\n/tasks');
+  assert.ok(editor.render(4).every(row => visibleWidth(row) <= 4));
+  ui.theme = { name: 'light' };
+  assert.match(stripTerminalSequences(editor.render(20)[1]), /^界abc/);
 });
 
 test('native paste is compact while editing and submitted Markdown has no unpainted gaps', () => {

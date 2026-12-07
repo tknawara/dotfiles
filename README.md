@@ -34,7 +34,7 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | rust | conda-forge Rust 1.98.0 (cargo, rustfmt, clippy) with `cc` from conda gcc for linking; the same version gripsack's Docker gates use |
 | claude code | statusline (same retro style), settings (tracked copy) |
-| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, Pi’s native editor and shaded user messages, rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); **Ctrl+G** opens the current draft in Strop (`:wq` returns it to Pi without sending). Other local preferences and authentication stay local |
+| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, a live `❯` in the editor gutter and Pi’s native shaded user messages, rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); **Ctrl+G** opens the current draft in Strop (`:wq` returns it to Pi without sending). Other local preferences and authentication stay local |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
 
 ## Pi: colors and live agents

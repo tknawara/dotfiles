@@ -52,8 +52,8 @@ jobs:
           rg --version
           tmux -V
           python3 -IB -c 'import sys, numpy, pandas, polars, scipy, yaml; assert sys.version_info[:2] == (3, 13)'
-          cmp configs/helix/config.toml "$HOME/.config/helix/config.toml"
-          cmp configs/claude/settings.json "$HOME/.claude/settings.json"
+          cmp home/.config/helix/config.toml "$HOME/.config/helix/config.toml"
+          cmp home/.claude/settings.json "$HOME/.claude/settings.json"
           theme=/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json
           cmp configs/powershell/retro-amber.omp.json "$theme"
           sha256sum "$HOME/.profile" "$HOME/.bashrc" "$theme" > "$RUNNER_TEMP/applied.sha256"

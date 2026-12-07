@@ -1,5 +1,5 @@
 # Interactive bash: rust-first coreutils, zoxide, atuin — wired for flyline.
-# Deployed by gripsack (dotfiles/configs/shell/interactive.bash).
+# Deployed by gripsack (dotfiles/home/.config/shell/interactive.bash).
 
 # `init` scripts are cached and only regenerated when the binary changes,
 # so a new shell never forks zoxide/atuin just to print the same script.

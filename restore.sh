@@ -7,13 +7,8 @@ export PATH="$HOME/.local/bin:$PATH"
 case ${1:-profile} in
   profile|check)
     [[ $EUID != 0 ]] || { echo 'Run as the desktop user.' >&2; exit 1; }
-    # Match this checkout's TypeScript SDK until the static workspace migration lands.
-    version=$(/usr/bin/python3 - <<'PY'
-import json, re
-url = json.load(open("package.json"))["devDependencies"]["@gripsack/core"]
-print(re.fullmatch(r"https://github\.com/gripsack-dev/gripsack/releases/download/core-v(\d+\.\d+\.\d+)/gripsack-core-\1\.tgz", url)[1])
-PY
-)
+    # The embedded frontend produced the lock at 8319bd8. package.json is editor tooling.
+    version=0.63.0
     grip=$(command -v grip || true)
     if [[ -z $grip || $("$grip" --version) != *" $version" ]]; then
       bin="$HOME/.local/bin"

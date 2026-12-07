@@ -1,4 +1,4 @@
-# worktrunk (wt) user config. Deployed by gripsack (dotfiles/configs/worktrunk/config.toml).
+# worktrunk (wt) user config. Deployed by gripsack (dotfiles/home/.config/worktrunk/config.toml).
 # Approvals live in approvals.toml next to this file, which wt owns.
 #
 # Worktrees are siblings of the main checkout, named <repo>-<branch>, the

@@ -36,7 +36,7 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 
 ## Maintaining the profile
 
-- `gripsack.toml` declares the tools, environments and file destinations. `configs/` holds the settings and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
+- `gripsack.toml` declares the tools, environments and file destinations. `home/` mirrors `~`: every file in it is linked to the same path under your home, and `[files]` lists only the exceptions (tracked copies, `.bashrc`/`.profile` blocks, files from tools). `configs/` keeps the Windows-side PowerShell theme, and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
 - `gripsack.lock` records exact artifacts and Conda packages. To change a pinned GitHub release, edit its version in the manifest, run `grip lock`, review the diff, and commit both files. Installs use the committed lock.
 - `cppenv` opens the GCC 15 environment in the current directory. For a single command, use `grip --home --locked run -e cpp -- g++ --version`. Exit the shell to return to the host compiler.
 - `grip plan` reports drift. Review any conflicting local file before authorizing a takeover of that path. If Gripsack reports legacy 0.x state (E0502), preserve the old state and deployed files before migrating them. [Gripsack migration guide](https://github.com/gripsack-dev/gripsack/wiki/Migrating-to-1.0)

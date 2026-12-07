@@ -64,33 +64,16 @@ EDITOR = "hx"
 VISUAL = "hx"
 PYTHONPYCACHEPREFIX = "~/.cache/python"
 
-# Repository trees expand to individual files so application-owned files can
-# live alongside them. Neovim and Claude write their own local settings copies.
+# Every file under home/ is linked to the same path under ~ (home/.config/fish/config.fish
+# -> ~/.config/fish/config.fish). [files] lists only the exceptions: tracked copies the
+# application rewrites, blocks inside files the system owns, and files that come from tools.
 [files]
-"~/.config/atuin"                  = { link = "configs/atuin" }
-"~/.config/bat/config"             = { link = "configs/bat/config" }
-"~/.config/fish"                   = { link = "configs/fish" }
-"~/.config/gh-dash"                = { link = "configs/gh-dash" }
-"~/.config/gitui"                  = { link = "configs/gitui" }
-"~/.config/helix"                  = { link = "configs/helix" }
-"~/.config/lazygit/config.yml"     = { link = "configs/lazygit/config.yml" }
-"~/.config/nvim"                   = { link = "configs/nvim" }
-"~/.config/nvim/lazy-lock.json"    = { copy = "configs/nvim-lock/lazy-lock.json" }
-"~/.config/retro-prompt"           = { link = "configs/retro-prompt" }
-"~/.config/shell/interactive.bash" = { link = "configs/shell/interactive.bash" }
-"~/.config/shell/profile.sh"       = { link = "configs/shell/profile.sh" }
-"~/.config/starship/starship.toml" = { link = "configs/starship/starship.toml" }
-"~/.config/tmux/tmux.conf"         = { link = "configs/tmux/tmux.conf" }
+"~/.config/nvim/lazy-lock.json"    = "copy"
+"~/.claude/settings.json"          = "copy"
+"~/.bashrc"                        = "block"
+"~/.profile"                       = { block = "home/.config/shell/profile.sh" }
 "~/.config/tmux/plugins/tpm"       = { tool = "tpm" }
-"~/.config/tuicr/config.toml"      = { link = "configs/tuicr/config.toml" }
-"~/.config/worktrunk/config.toml"  = { link = "configs/worktrunk/config.toml" }
-"~/.config/yazi"                   = { link = "configs/yazi" }
 "~/.local/lib/bash/libflyline.so"  = { tool = "flyline", path = "libflyline.so.1.11.0" }
-"~/.claude/statusline.sh"          = { link = "configs/claude/statusline.sh" }
-"~/.claude/settings.json"          = { copy = "configs/claude/settings.json" }
-"~/.pi/agent/themes/claude-code.json" = { link = "configs/pi/themes/claude-code.json" }
-"~/.bashrc"                        = { block = "configs/shell/bashrc.sh" }
-"~/.profile"                       = { block = "configs/shell/profile.sh" }
 
 [environments.wsl.files]
 "/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json" = { copy = "configs/powershell/retro-amber.omp.json" }

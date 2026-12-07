@@ -1,0 +1,5 @@
+# Refines strop's built-in clangd: it may ask a gripsack-provided g++ (a
+# project's GCC on PATH via direnv) for its system headers. clangd only runs
+# drivers this pattern allows.
+[language-server.clangd]
+args = ["--query-driver=/home/tarek/.local/share/gripsack/**"]

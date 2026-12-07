@@ -29,10 +29,10 @@ type -P procs >/dev/null && alias ps='procs'
 type -P xh    >/dev/null && alias http='xh'
 # grep/find keep POSIX syntax for pasted commands; reach for rg / fd directly.
 
-# Enter the home workspace's GCC 15 environment in the current directory.
-cppenv() {
-  grip --home shell -e cpp "$@"
-}
+# --- direnv: a folder's .envrc (e.g. a gripsack project's) loads on `cd` and
+#     unloads on leaving. Prepended to PROMPT_COMMAND, so it runs before the
+#     retro prompt draws the environment's name.
+__cached_init direnv direnv hook bash
 
 # --- zoxide: `cd` learns your directories (`cdi` for the interactive picker)
 __cached_init zoxide zoxide init bash --cmd cd

@@ -53,23 +53,28 @@ with = [
 bin = ["python", "python3", "ipython", "pytest", "ruff"]
 glibc = "2.28"
 
+# direnv loads a project's gripsack environment on `cd` (its .envrc runs
+# `grip run -- direnv dump`); the hook is in interactive.bash.
+[tools.direnv]
+conda = "direnv"
+bin = ["direnv"]
+
+# Clipboard reads for strop (`"+p`, `Ctrl-R +`): xclip reaches the Windows
+# clipboard through WSLg's X server. Writes go out as OSC 52.
+[tools.xclip]
+conda = "xclip"
+bin = ["xclip"]
+glibc = "2.28"
+
 # Host Rust for quick builds and tests; gripsack's gates run the same 1.98.0
 # in Docker. The prefix carries conda's gcc as `rust-cc`, which [env] names as
-# cargo's linker and cc-rs's compiler (`cc`, gcc and g++ for C++ stay in cppenv).
+# cargo's linker and cc-rs's compiler (not on PATH as `cc`:
+# C++ projects bring their own compiler in their own gripsack.toml).
 [tools.rust]
 conda = "rust"
 version = "1.98.0"
 with = ["gcc", "sysroot_linux-64=2.39"]
 bin = ["cargo", "rustc", "rustdoc", "rustfmt", "cargo-fmt", "cargo-clippy", "clippy-driver", { rust-cc = "bin/gcc" }]
-glibc = "2.39"
-
-# Process-scoped tools for cppenv. The clangd hook can reference the compiler
-# in this prefix without putting it on the normal shell's PATH.
-[environments.cpp.tools.cpp-toolchain]
-conda = "gcc"
-version = "15"
-with = ["gxx=15", "cmake", "ninja", "make", "sysroot_linux-64=2.39"]
-bin = ["gcc", "g++", { cc = "bin/gcc" }, { "c++" = "bin/g++" }, "cmake", "ninja", "make"]
 glibc = "2.39"
 
 [env]
@@ -92,9 +97,6 @@ CC_x86_64_unknown_linux_gnu = "rust-cc"
 
 [environments.wsl.files]
 "/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json" = { copy = "configs/powershell/retro-amber.omp.json" }
-
-[hooks]
-clangd-gcc15 = { run = "hooks/clangd-gcc15.bash", env = { CPP_GXX = { tool = "cpp-toolchain", path = "bin/g++" } } }
 
 [home]
 keep_generations = 20

@@ -7,3 +7,8 @@
 [[language]]
 name = "python"
 language-servers = ["pyright", "ruff"]
+
+# clangd may ask a gripsack-provided g++ (a project's GCC on PATH via direnv)
+# for its system headers; it only runs drivers this pattern allows.
+[language-server.clangd]
+args = ["--query-driver=/home/tarek/.local/share/gripsack/**"]

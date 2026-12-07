@@ -1,5 +1,5 @@
 # Retro prompt for bash + flyline — Catppuccin Mocha, green variant.
-#   ╭─  TAREK :: ~/workspace/gripsack/crates :: main*+ :: 4.2s          14:32
+#   ╭─  TAREK :: ~/workspace/leetcode/cpp :: 🎒 cpp :: main*+ :: 4.2s     14:32
 #   ╰─▶
 source ~/.config/retro-prompt/lib.bash
 
@@ -20,6 +20,8 @@ __rp_prompt() {
   __rp_git
   __rp_path "$PWD" '\[' '\]'
   local p="\[${__RP_OV}\]╭─ \[${__RP_OSC}\]${__RP_OS} \[${__RP_GRN}${__RP_B}\]TAREK\[${__RP_R}\]${sep}${REPLY}"
+  # A gripsack environment (`grip shell`, or a project's .envrc via direnv).
+  [[ -n $GRIPSACK_SHELL ]] && p+="${sep}\[${__RP_TEAL}\]🎒 ${GRIPSACK_SHELL}\[${__RP_R}\]"
   if [[ -n $__RP_BRANCH ]]; then
     p+="${sep}\[${__RP_YEL}\]${__RP_BRANCH}\[${__RP_R}\]${__RP_MARKS}"
   fi

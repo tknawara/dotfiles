@@ -1,0 +1,3 @@
+[global]
+# Say which .envrc loaded, not the list of every variable it changed.
+hide_env_diff = true

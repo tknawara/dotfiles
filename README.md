@@ -30,7 +30,7 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | diagrams | [D2](https://d2lang.com/) for graphs and flows; [Typst](https://typst.app/) for typeset figures; shared `diagrams` agent skill |
 | typing practice | [Cadence](https://cadence-typing.github.io/) (development preview); run `cadence` to start. Only the tool is managed, not your settings or practice history |
 | git & review | lazygit, gitui, tuicr, hunk, gh-dash, worktrunk, gh |
-| everything else | yazi, tmux + TPM, htop, fastfetch, herdr, jq, strace |
+| everything else | yazi, tmux + TPM, htop, fastfetch, herdr, jq, strace, direnv, xclip (strop's clipboard reads through WSLg) |
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | rust | conda-forge Rust 1.98.0 (cargo, rustfmt, clippy) with `cc` from conda gcc for linking; the same version gripsack's Docker gates use |
 | claude code | statusline (same retro style), settings (tracked copy) |
@@ -69,10 +69,10 @@ Open the SVGs in a browser. For your own diagram, copy the `.d2` or `.typ` into 
 
 ## Maintaining the profile
 
-- `gripsack.toml` declares the tools, environments and file destinations. `home/` mirrors `~`: every file in it is linked to the same path under your home, and `[files]` lists only the exceptions (tracked copies, `.bashrc`/`.profile` blocks, files from tools). `configs/` keeps the Windows-side PowerShell theme, and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
+- `gripsack.toml` declares the tools, environments and file destinations. `home/` mirrors `~`: every file in it is linked to the same path under your home, and `[files]` lists only the exceptions (tracked copies, `.bashrc`/`.profile` blocks, files from tools). `configs/` keeps the Windows-side PowerShell theme.
 - `configs/pi/settings.json` contains only the Pi preferences this repo manages. `./install.sh agents` (also run as part of `./install.sh`) merges those keys into the agent directory's `settings.json` without replacing the rest of the file.
 - `configs/pi/packages.txt` pins third-party Pi packages (one `pi install` source per line). Edit it and run `./install.sh agents` to restore them without reapplying the profile. This adds or updates the listed packages; it doesn't remove other packages or copy Pi credentials. Local extensions and the theme live in `home/.pi/agent/` and deploy with `./install.sh profile`. Run `/reload` in an open Pi after either change.
 - `gripsack.lock` records exact artifacts and Conda packages. To change a pinned GitHub release, edit its version in the manifest, run `grip lock`, review the diff, and commit both files. Installs use the committed lock.
-- `cppenv` opens the GCC 15 environment in the current directory. For a single command, use `grip --home --locked run -e cpp -- g++ --version`. Exit the shell to return to the host compiler.
+- A project can carry its own `gripsack.toml` plus an `.envrc` with `direnv_load grip --locked run -- direnv dump` (see `cpp/` in [tknawara/leetcode](https://github.com/tknawara/leetcode)). After `direnv allow`, `cd` into it loads the environment and the prompt shows `🎒 NAME`. Editors started there get its `clangd`; helix and strop pass `--query-driver` for gripsack's `g++`, so clangd uses GCC's headers. There is no global C++ toolchain: each C++ project declares its own compiler.
 - `home/.claude/hooks/herdr-agent-state.sh` is herdr's Claude integration hook (`herdr integration install claude`), tracked so the SessionStart hook in `settings.json` always has its script. When `herdr integration status` reports it outdated after a herdr upgrade, regenerate it with `HOME=$(mktemp -d) herdr integration install claude` and copy the new script in. `home/.config/herdr/config.toml` sets `host_cursor = "native"` so the terminal's own cursor shape (a bar in Windows Terminal) shows inside herdr on WSL.
 - `grip plan` reports drift. Review any conflicting local file before authorizing a takeover of that path. If Gripsack reports legacy 0.x state (E0502), preserve the old state and deployed files before migrating them. [Gripsack migration guide](https://github.com/gripsack-dev/gripsack/wiki/Migrating-to-1.0)

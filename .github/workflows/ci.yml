@@ -80,21 +80,26 @@ jobs:
             grep -q '<svg' "$RUNNER_TEMP/$figure.svg"
           done
 
-      - name: Compile and run a C++23 program with the locked toolchain
+      - name: Load a project's gripsack environment with direnv
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           source "$HOME/.profile"
-          cat > "$RUNNER_TEMP/check.cpp" <<'CPP'
-          #include <expected>
-          int main() {
-              static_assert(__GNUC__ == 15);
-              std::expected<int, int> result{42};
-              return result.value() == 42 ? 0 : 1;
-          }
-          CPP
-          grip --home --locked run -e cpp -- g++ -std=c++23 "$RUNNER_TEMP/check.cpp" -o "$RUNNER_TEMP/check"
-          "$RUNNER_TEMP/check"
+          project=$RUNNER_TEMP/direnv-project
+          mkdir -p "$project"
+          cat > "$project/gripsack.toml" <<'TOML'
+          schema = 1
+          [tools]
+          ripgrep = "github:BurntSushi/ripgrep@16.0.0"
+          [env]
+          PROJECT_CHECK = "loaded"
+          TOML
+          echo 'direnv_load grip --locked run -- direnv dump' > "$project/.envrc"
+          grip -C "$project" lock
+          direnv allow "$project"
+          test "$(direnv exec "$project" printenv PROJECT_CHECK)" = loaded
+          test "$(direnv exec "$project" printenv GRIPSACK_SHELL)" = direnv-project
+          direnv exec "$project" bash -c 'command -v rg' | grep -q /envs/
 
       - name: Reinstall on the same home and check for drift
         env:

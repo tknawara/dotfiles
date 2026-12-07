@@ -75,10 +75,15 @@ export default function (pi: ExtensionAPI) {
           overlay = tui.showOverlay({
             invalidate() {},
             render(width) {
-              const line = truncateToWidth(text, width, "…", true);
-              return [ctx.ui.theme.style(line, { fg: "userMessageText", bg: "userMessageBg" })];
+              if (width < 1) return [];
+              // Match the transcript's shaded user card: one cell on either side
+              // and a blank row above and below the single-line preview.
+              const pad = width >= 4 ? " " : "";
+              const line = pad + truncateToWidth(`❯ ${text}`, width - 2 * pad.length, "…", true) + pad;
+              const blank = " ".repeat(width);
+              return [blank, line, blank].map(row => ctx.ui.theme.style(row, { fg: "userMessageText", bg: "userMessageBg" }));
             },
-          }, { anchor: "top-left", width: "100%", maxHeight: 1, nonCapturing: true, visible: shouldShow });
+          }, { anchor: "top-left", width: "100%", maxHeight: 3, nonCapturing: true, visible: shouldShow });
         }
       };
       // Scroll-only frames reuse widget output. Sample the public follow flag instead

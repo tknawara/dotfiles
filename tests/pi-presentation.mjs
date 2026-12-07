@@ -9,6 +9,8 @@ import tools from '../home/.pi/agent/extensions/claude-tools.ts';
 import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
 import footer from '../home/.pi/agent/extensions/retro-footer.ts';
+import workingRow from '../home/.pi/agent/extensions/working-row.ts';
+import workflow from '../home/.pi/agent/extensions/workflow-mode.ts';
 import paths from '../home/.pi/agent/extensions/path-completion.ts';
 import userPrompt from '../home/.pi/agent/extensions/user-prompt.ts';
 
@@ -79,6 +81,36 @@ function preview(diff, expanded = false, width = 100) {
   return lines;
 }
 
+test('workflow modes guard tool calls, including nested and overridden tools, and follow the branch', async () => {
+  const handlers = {}, entries = [], statuses = new Map();
+  let command, choice, prompt, idle = true;
+  workflow({ on: (n, cb) => { handlers[n] = cb; }, registerCommand: (_, def) => { command = def.handler; },
+    appendEntry: (customType, data) => entries.push({ type: 'custom', customType, data }),
+    getAllTools: () => [{ name: 'read', sourceInfo: { source: 'builtin' } }, { name: 'find', sourceInfo: { source: 'local' } }] });
+  const ctx = { hasUI: true, isIdle: () => idle, sessionManager: { getBranch: () => entries }, ui: {
+    setStatus: (k, v) => statuses.set(k, v), notify() {}, select: async (...args) => { prompt = args; return choice; } } };
+  const call = toolName => handlers.tool_call({ toolName, input: { command: 'echo hello' }, parentToolCallId: 'parent' }, ctx);
+  handlers.session_start({}, ctx);
+  assert.equal(await call('write'), undefined);
+  await command('plan', ctx);
+  const k = 'dotfiles-workflow-mode';
+  assert.equal(statuses.get(k), 'plan');
+  assert.equal(await call('read'), undefined);
+  for (const name of ['find', 'edit', 'bash', 'codemode', 'subagent', 'unknown']) assert.equal((await call(name)).block, true);
+  idle = false; await command('normal', ctx); idle = true;
+  assert.equal((await call('write')).block, true);
+  await command('ask', ctx);
+  assert.equal((await call('bash')).block, true); // Cancel/dismiss
+  assert.match(prompt[0], /Allow bash once\?.*echo hello/s);
+  assert.deepEqual(prompt[1], ['Deny', 'Allow once']);
+  choice = 'Allow once'; assert.equal(await call('bash'), undefined);
+  choice = 'Deny'; assert.equal((await call('bash')).block, true); // No approval cache
+  ctx.hasUI = false; choice = 'Allow once'; assert.equal((await call('bash')).block, true); ctx.hasUI = true;
+  entries.pop(); handlers.session_tree({}, ctx); assert.equal(statuses.get(k), 'plan');
+  await command('normal', ctx); handlers.session_start({}, ctx);
+  assert.equal(statuses.get(k), undefined); assert.equal(await call('write'), undefined);
+});
+
 test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', () => {
   const handlers = {}, statuses = new Map();
   let view, idle = true, draft = '';
@@ -94,15 +126,15 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
     statuses.set('another', 'other status');
     const rows = render(100);
-    assert.match(rows[1], /^agent · ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
+    assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
     assert.equal(visibleWidth(rows[1]), 100);
     assert.equal(rows[2], 'other status');
     idle = false;
     for (const id of ['a', 'a', 'b']) handlers.tool_execution_start({ toolName: 'bash', toolCallId: id });
     handlers.tool_execution_start({ toolName: 'read', toolCallId: 'c' });
-    assert.match(render(100)[1], /^agent · ⏵⏵ working · 2 shells/);
+    assert.match(render(100)[1], /^⏵⏵ working · 2 shells/);
     handlers.tool_execution_end({ toolCallId: 'a' });
-    assert.match(render(100)[1], /^agent · ⏵⏵ working · 1 shell ·/);
+    assert.match(render(100)[1], /^⏵⏵ working · 1 shell ·/);
     const narrow = render(24);
     assert.ok(narrow.every(s => visibleWidth(s) <= 24));
     assert.match(narrow.join(' '), /66%/);
@@ -111,14 +143,44 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     idle = true;
     handlers.agent_settled();
     statuses.set('usage', 'usage err: unavailable');
-    assert.match(render(70)[1], /^agent · ready · \/tasks for agents +usage err: unavailable$/);
+    assert.match(render(70)[1], /^ready · \/tasks for agents +usage err: unavailable$/);
     statuses.clear();
-    for (const [input, mode] of [['  !pwd', 'shell'], ['!!pwd', 'shell (no context)'], ['hello!', 'agent'], ['', 'agent']]) {
+    for (const [input, mode] of [['  !pwd', 'shell'], ['!!pwd', 'shell (no context)'], ['hello!', ''], ['', '']]) {
       draft = input;
-      assert.deepEqual(render(70).slice(1), [`${mode} · ready · /tasks for agents`]);
+      assert.deepEqual(render(70).slice(1), [[mode, 'ready', '/tasks for agents'].filter(Boolean).join(' · ')]);
     }
+    statuses.set('dotfiles-workflow-mode', 'plan'); draft = '!pwd';
+    assert.deepEqual(render(70).slice(1), ['plan · shell · ready · /tasks for agents']);
     assert.deepEqual(render(0), []);
   } finally { handlers.session_shutdown(); }
+});
+
+test('working row nests a muted tip, leaves a row below it and compacts actual usage', t => {
+  let now = 0, widget;
+  t.mock.method(performance, 'now', () => now);
+  const handlers = {};
+  workingRow({ on: (name, fn) => { handlers[name] = fn; } });
+  const ctx = { mode: 'tui', ui: { theme, setWorkingVisible() {}, setWidget(_, make) {
+    widget?.dispose();
+    widget = make?.({ requestRender() {} }, theme);
+  } } };
+  handlers.agent_start({}, ctx);
+  try {
+    assert.match(stripTerminalSequences(widget.render(100)[0]), /… \(0s\)$/);
+    handlers.message_update({ assistantMessageEvent: { type: 'thinking_start' } });
+    now = 4000;
+    handlers.message_update({ assistantMessageEvent: { type: 'thinking_end' } });
+    handlers.message_end({ message: { role: 'assistant', usage: { output: 8900 } } });
+    now = 107000;
+    const [status, tip, spacer] = widget.render(100);
+    assert.match(stripTerminalSequences(status), /^[✶✽] \S+… \(1m 47s · ↓ 8\.9k tokens · thought for 4s\)$/);
+    const plainTip = stripTerminalSequences(tip);
+    assert.match(plainTip, /^  ⎿  Tip: \//);
+    assert.equal(tip, theme.fg('muted', plainTip));
+    assert.equal(spacer, '');
+    assert.ok(widget.render(12).every(line => visibleWidth(line) <= 12));
+  } finally { handlers.agent_settled({}, ctx); }
+  assert.equal(widget, undefined);
 });
 
 test('live prompt marker occupies padding, never input or continuation text', () => {
@@ -140,18 +202,20 @@ test('live prompt marker occupies padding, never input or continuation text', ()
   assert.doesNotMatch(stripTerminalSequences(editor.render(20)[1]), /❯/);
 });
 
-test('scrollback overlay shows only the prompt text, not a label or prompt marker', () => {
+test('scrollback overlay matches the shaded prompt card without a Pinned label', () => {
   const handlers = {};
   let widget, overlay;
   userPrompt({ on: (k, fn) => { handlers[k] = fn; }, registerCommand() {}, registerMarkdownTransformer() {} });
   const tui = { mode: 'fullscreen', isFollowingOutput: false, hasOverlay: () => false,
-    showOverlay: component => { overlay = component; return { hide() {} }; }, requestRender() {} };
+    showOverlay: (component, opts) => { assert.equal(opts.maxHeight, 3); overlay = component; return { hide() {} }; }, requestRender() {} };
   const ctx = { mode: 'tui', ui: { theme, getEditorComponent: () => true,
     setWidget: (_, factory) => { widget = factory(tui); } }, sessionManager: { getBranch: () => [] } };
   handlers.session_start({}, ctx);
   try {
     handlers.message_start({ message: { role: 'user', content: 'Please check the colors.' } }, ctx);
-    assert.equal(stripTerminalSequences(overlay.render(32)[0]).trimEnd(), 'Please check the colors.');
+    const expected = [' '.repeat(32), ' ❯ Please check the colors.'.padEnd(32), ' '.repeat(32)];
+    assert.deepEqual(overlay.render(32), expected.map(s => theme.style(s, { fg: 'userMessageText', bg: 'userMessageBg' })));
+    for (const width of [1, 3, 8]) assert.ok(overlay.render(width).every(line => visibleWidth(line) <= width));
   } finally { widget.dispose(); }
 });
 
@@ -232,6 +296,31 @@ test('edits preserve syntax and text, and highlight words independently of the l
   assert.match(removed, /\x1b\[48;2;92;2;0m/);
   assert.match(removed, /\x1b\[38;2;220;90;90m/);
   preview(diff, false, 13);
+});
+
+test('Write and Edit share the addition palette and gutter layout without reporting overwrites as diffs', () => {
+  const write = resolveRenderer('write', () => native);
+  const content = Array.from({ length: 18 }, (_, i) => `item${i + 1};`).join('\n') + '\n';
+  const render = opts => write.renderCall({ path: 'example.ts', content }, theme,
+    { outputPad: 1, state: {}, keyHint: () => 'expand', ...opts }).render(60);
+  const written = render({});
+  const row = written.find(l => stripTerminalSequences(l).includes('item1;'));
+  const inserted = preview('+ 1 item1;', false, 60).find(l => stripTerminalSequences(l).includes('item1;'));
+  assert.equal(stripTerminalSequences(row), stripTerminalSequences(inserted).replace('+', ' '));
+  for (const line of [row, inserted]) {
+    assert.match(line, /\x1b\[48;2;2;40;0m/); // Same full-line green
+    assert.match(line, /\x1b\[38;2;80;200;80m/); // Same green gutter
+  }
+  const collapsed = written.map(stripTerminalSequences).join('\n');
+  assert.match(collapsed, /18 lines written/);
+  assert.match(collapsed, /2 more lines/);
+  assert.doesNotMatch(collapsed, /item17|\+18/);
+  assert.match(render({ expanded: true }).map(stripTerminalSequences).join(''), /item18;/);
+  for (const opts of [{ isPartial: true }, { isError: true }]) {
+    const unfinished = render(opts).join('');
+    assert.match(stripTerminalSequences(unfinished), /18 lines in preview/);
+    assert.doesNotMatch(unfinished, /\x1b\[48;2;2;40;0m/);
+  }
 });
 
 test('large edits collapse without losing totals; expansion restores all lines', () => {

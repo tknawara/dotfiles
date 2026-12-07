@@ -14,6 +14,12 @@ const tips = [
   "/reload picks up changes to skills, themes, and extensions.",
 ];
 const rotationMs = 12_000;
+const tokenCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+function duration(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+}
 const shimmer = parseColor("#eb9f7f"); // Claude dark's claudeShimmer; no native Pi role.
 
 export default function (pi: ExtensionAPI) {
@@ -45,10 +51,10 @@ export default function (pi: ExtensionAPI) {
         render(width) {
           const now = performance.now();
           const elapsed = now - start;
-          const stats = [`${Math.floor(elapsed / 1000)}s`];
-          if (output > 0) stats.push(`↓ ${output.toLocaleString("en-US")} tokens`);
+          const stats = [duration(elapsed)];
+          if (output > 0) stats.push(`↓ ${tokenCount.format(output).toLowerCase()} tokens`);
           const thought = thinkingMs + (thinkingSince === undefined ? 0 : now - thinkingSince);
-          if (thought >= 1000) stats.push(`thought for ${Math.floor(thought / 1000)}s`);
+          if (thought >= 1000) stats.push(`thought for ${duration(thought)}`);
           const star = Math.floor(elapsed / 500) % 2 ? "✶" : "✽";
           const slot = Math.floor(elapsed / rotationMs);
           const index = (firstVerb + slot) % verbs.length;
@@ -61,8 +67,8 @@ export default function (pi: ExtensionAPI) {
           const status = theme.fg("customMessageLabel", label.slice(0, i)) +
             theme.style(label.slice(i, i + 3), { fg: shimmer }) +
             theme.fg("customMessageLabel", label.slice(i + 3)) + theme.fg("muted", ` (${stats.join(" · ")})`);
-          return [status, theme.fg("accent", "Tip: ") + theme.fg("muted", tips[tip])]
-            .map(line => truncateToWidth(` ${line}`, width));
+          const hint = theme.fg("muted", `  ⎿  Tip: ${tips[tip]}`);
+          return [truncateToWidth(status, width), truncateToWidth(hint, width), ""];
         },
         invalidate() {},
         dispose() { clearInterval(timer); },

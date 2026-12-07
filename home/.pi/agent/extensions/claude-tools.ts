@@ -1,7 +1,7 @@
 // Presentation only. Pi still executes the tools and owns errors, images and expansion.
 import { diff as diffTokens } from "node:util";
 import { getLanguageFromPath, highlightCode, type EditToolDetails, type ExtensionAPI, type Theme } from "@earendil-works/pi-coding-agent";
-import { backgroundAnsi, Box, Container, parseColor, replaceControlCharacters, sliceByColumn, Spacer, Text, TruncatedText, visibleWidth, type Color } from "@earendil-works/pi-tui";
+import { backgroundAnsi, Box, Container, parseColor, replaceControlCharacters, sliceByColumn, Text, TruncatedText, visibleWidth, type Color } from "@earendil-works/pi-tui";
 
 const verbs = { bash: "Bash", read: "Read", write: "Write", edit: "Edit" } as const;
 // Claude dark roles without Pi theme tokens (Pi's toolDiffAdded/Removed are foregrounds).
@@ -9,7 +9,7 @@ const added = parseColor("#022800"), removed = parseColor("#3d0100");
 const addedWord = parseColor("#044700"), removedWord = parseColor("#5c0200");
 const addedGutter = parseColor("#50c850"), removedGutter = parseColor("#dc5a5a");
 const words = new Intl.Segmenter("en", { granularity: "word" });
-const written = parseColor("#173d28"); // Quieter than actual edit additions: Write can overwrite a file.
+const previewLines = 16;
 
 function toolArgs(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
@@ -40,20 +40,32 @@ function heading(verb: string, arg: string, theme: Theme, partial: boolean, erro
   };
 }
 
+// Write and Edit share gutter geometry, full-width tints and wrapping. A written
+// row has the addition palette but no '+' sign: it may have replaced identical text.
+function codeRow(theme: Theme, kind: "written" | "+" | "-" | " ", number: string, code: string) {
+  const positive = kind === "written" || kind === "+";
+  const bg = positive ? added : kind === "-" ? removed : undefined;
+  const gutter = theme.style(`${kind === "written" ? " " : kind}${number} `,
+    { fg: positive ? addedGutter : kind === "-" ? removedGutter : "dim" });
+  // Text tints after wrapping. Resume the line color after any nested word tint.
+  const resume = bg && backgroundAnsi(bg, theme.getColorMode());
+  return new Text(gutter + code, 0, 0, bg && resume
+    ? text => theme.style(text.replaceAll("\x1b[49m", resume), { bg }) : undefined);
+}
+
 function writePreview(view: Box | Container, content: string, path: string, theme: Theme, expanded: boolean, success: boolean, hint: string) {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   if (lines.at(-1) === "") lines.pop(); // A final newline terminates a line, it isn't an extra one.
   if (!lines.length) return;
-  const visible = expanded ? lines : lines.slice(0, 10);
+  const visible = expanded ? lines : lines.slice(0, previewLines);
   const source = visible.map(line => replaceControlCharacters(line.replace(/\t/g, "   "))).join("\n");
   const code = highlightCode(source, getLanguageFromPath(path));
-  view.addChild(new Spacer(1));
+  view.addChild(new Text(theme.fg(success ? "toolDiffAdded" : "dim",
+    `${lines.length} line${lines.length === 1 ? "" : "s"} ${success ? "written" : "in preview"}`), 0, 0));
   for (const [i, line] of visible.entries()) {
-    const number = theme.fg("dim", String(i + 1).padStart(String(lines.length).length) + " │ ");
-    view.addChild(new Text(number + (code[i] ?? replaceControlCharacters(line)), 0, 0,
-      success ? text => theme.style(text, { bg: written }) : undefined));
+    view.addChild(codeRow(theme, success ? "written" : " ", String(i + 1).padStart(String(lines.length).length), code[i] ?? replaceControlCharacters(line)));
   }
-  if (visible.length < lines.length) view.addChild(new Text(theme.fg("muted", `… (${lines.length - visible.length} more lines, ${lines.length} total, ${hint})`), 0, 0));
+  if (visible.length < lines.length) view.addChild(new Text(theme.fg("muted", `… (${lines.length - visible.length} more lines, ${hint})`), 0, 0));
 }
 
 type Span = { start: number; end: number };
@@ -99,7 +111,7 @@ function editPreview(view: Box | Container, diff: string, path: string, theme: T
   const counts = new Text("", 0, 0);
   view.addChild(counts);
   const lines = diff.split("\n");
-  const visible = expanded ? lines : lines.slice(0, 16);
+  const visible = expanded ? lines : lines.slice(0, previewLines);
   for (const line of lines) {
     if (line.startsWith("+")) plus++;
     if (line.startsWith("-")) minus++;
@@ -128,15 +140,9 @@ function editPreview(view: Box | Container, diff: string, path: string, theme: T
       view.addChild(new Text(theme.fg("dim", source), 0, 0));
       continue;
     }
-    const gutter = theme.style(`${sign}${number} `, { fg: sign === "+" ? addedGutter : sign === "-" ? removedGutter : "dim" });
-    const bg = sign === "+" ? added : sign === "-" ? removed : undefined;
     const code = highlightCode(source, lang)[0] ?? source;
     const marked = markWords(code, spans, sign === "+" ? addedWord : removedWord, theme);
-    // Text applies its full-width tint after wrapping. Restore it at nested word-bg resets
-    // so unchanged code and padding following a marked word stay on the line background.
-    const resumeBg = bg && backgroundAnsi(bg, theme.getColorMode());
-    view.addChild(new Text(gutter + marked, 0, 0, bg && resumeBg
-      ? text => theme.style(text.replaceAll("\x1b[49m", resumeBg), { bg }) : undefined));
+    view.addChild(codeRow(theme, sign === "+" || sign === "-" ? sign : " ", number ?? "", marked));
   }
   counts.setText([plus && theme.fg("toolDiffAdded", `+${plus}`), minus && theme.fg("toolDiffRemoved", `-${minus}`)].filter(Boolean).join(" "));
   if (visible.length < lines.length) view.addChild(new Text(theme.fg("muted", `… (${lines.length - visible.length} more lines, ${hint})`), 0, 0));

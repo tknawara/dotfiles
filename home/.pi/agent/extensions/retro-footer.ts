@@ -96,13 +96,14 @@ export default function (pi: ExtensionAPI) {
           // Mirror Pi's editor prefix, not an inferred permission mode. An agent-run
           // bash tool affects the shell count, not what the user's next input means.
           const draft = ctx.ui.getEditorText().trimStart();
-          const mode = draft.startsWith("!!") ? "shell (no context)" : draft.startsWith("!") ? "shell" : "agent";
-          const activity = [theme.fg(mode === "agent" ? "muted" : "bashMode", mode),
+          const shell = draft.startsWith("!!") ? "shell (no context)" : draft.startsWith("!") ? "shell" : undefined;
+          const policy = statuses.get("dotfiles-workflow-mode");
+          const activity = [policy && theme.fg("warning", policy), shell && theme.fg("bashMode", shell),
             theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
             shells.size && `${shells.size} shell${shells.size === 1 ? "" : "s"}`,
             fleet && theme.fg("dim", "/tasks for agents")].filter(Boolean).join(" · ");
           lines.push(...statusRows(activity, clean(statuses.get("usage") ?? ""), width, theme));
-          const others = [...statuses].filter(([key]) => key !== "usage").sort(([a], [b]) => a.localeCompare(b));
+          const others = [...statuses].filter(([key]) => key !== "usage" && key !== "dotfiles-workflow-mode").sort(([a], [b]) => a.localeCompare(b));
           if (others.length) lines.push(truncateToWidth(others.map(([, s]) => clean(s)).join(" "), width));
           return lines.map((text) => truncateToWidth(text, width));
         },

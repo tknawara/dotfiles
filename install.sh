@@ -24,6 +24,24 @@ if (( EUID == 0 )); then echo 'Run as your Ubuntu user.' >&2; exit 1; fi
 installer=$(mktemp)
 trap 'rm -f -- "$installer"' EXIT
 
+restore_pi_settings() (
+  local settings defaults tmp
+  settings=$(realpath -m -- "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/settings.json")
+  defaults="$repo/configs/pi/settings.json"
+  mkdir -p -- "$(dirname -- "$settings")"
+  tmp=$(mktemp -- "$settings.XXXXXX")
+  trap 'rm -f -- "$tmp"' EXIT
+  if [[ -e $settings ]]; then
+    jq -es --slurpfile managed "$defaults" '
+      if length == 1 and (.[0] | type) == "object" then .[0] + $managed[0]
+      else error("Expected a single Pi settings object") end
+    ' "$settings" > "$tmp"
+  else
+    cp -- "$defaults" "$tmp"
+  fi
+  if ! cmp -s -- "$tmp" "$settings"; then mv -- "$tmp" "$settings"; fi
+)
+
 install_agents() {
   if ! command -v codex >/dev/null; then
     stage 'Install Codex CLI'
@@ -45,6 +63,9 @@ install_agents() {
   codex --version
   claude --version
   pi --version
+
+  stage 'Restore Pi settings'
+  restore_pi_settings
 
   stage 'Restore Pi packages'
   local package

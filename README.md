@@ -16,7 +16,7 @@ git clone https://github.com/tknawara/dotfiles.git ~/workspace/dotfiles
 cd ~/workspace/dotfiles
 ```
 
-The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex, Claude Code and Pi CLIs using their native installers, then restores Pi's user packages. Existing CLIs are kept. For an unattended fresh Pi install, provide Node.js 22.19+ and npm. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
+The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex, Claude Code and Pi CLIs using their native installers, then restores Pi's managed preferences and user packages. Existing CLIs are kept. For an unattended fresh Pi install, provide Node.js 22.19+ and npm. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
 
 On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To preview the locked changes, run `./install.sh plan`. After installation, `grip status` shows the active generation and `command -v hx rg tmux` shows which executables your shell uses.
 
@@ -34,7 +34,7 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | rust | conda-forge Rust 1.98.0 (cargo, rustfmt, clippy) with `cc` from conda gcc for linking; the same version gripsack's Docker gates use |
 | claude code | statusline (same retro style), settings (tracked copy) |
-| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, a live `❯` prompt and subtly shaded submitted messages, a one-line preview of your latest prompt at the top only while scrolled away from live output in fullscreen mode (toggle with `/pin-prompt`), rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); Pi's local settings and authentication are not managed |
+| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), `● Verb(argument)` tool headings with neutral paths, tinted write previews and syntax-highlighted edit diffs, a live `❯` prompt and subtly shaded submitted messages, a one-line preview of your latest prompt at the top only while scrolled away from live output in fullscreen mode (toggle with `/pin-prompt`), rotating Pi tips while working, and a matching retro statusline (toggle with `/retro-footer`); **Ctrl+G** opens the current draft in Strop (`:wq` returns it to Pi without sending). Other local preferences and authentication stay local |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
 
 ## Pi: colors and live agents
@@ -62,6 +62,7 @@ Open the SVGs in a browser. For your own diagram, copy the `.d2` or `.typ` into 
 ## Maintaining the profile
 
 - `gripsack.toml` declares the tools, environments and file destinations. `home/` mirrors `~`: every file in it is linked to the same path under your home, and `[files]` lists only the exceptions (tracked copies, `.bashrc`/`.profile` blocks, files from tools). `configs/` keeps the Windows-side PowerShell theme, and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
+- `configs/pi/settings.json` contains only the Pi preferences this repo manages. `./install.sh agents` (also run as part of `./install.sh`) merges those keys into the agent directory's `settings.json` without replacing the rest of the file.
 - `configs/pi/packages.txt` pins third-party Pi packages (one `pi install` source per line). Edit it and run `./install.sh agents` to restore them without reapplying the profile. This adds or updates the listed packages; it doesn't remove other packages or copy Pi credentials. Local extensions and the theme live in `home/.pi/agent/` and deploy with `./install.sh profile`. Run `/reload` in an open Pi after either change.
 - `gripsack.lock` records exact artifacts and Conda packages. To change a pinned GitHub release, edit its version in the manifest, run `grip lock`, review the diff, and commit both files. Installs use the committed lock.
 - `cppenv` opens the GCC 15 environment in the current directory. For a single command, use `grip --home --locked run -e cpp -- g++ --version`. Exit the shell to return to the host compiler.

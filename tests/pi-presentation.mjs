@@ -267,8 +267,9 @@ test('native paste is compact while editing and submitted Markdown has no unpain
   }
 });
 
-test('only the native, keyboard-navigable FleetView is enabled, below the editor', async () => {
+test('subagent results use summary mode and FleetView is the only live agent widget', async () => {
   const config = JSON.parse(await readFile(resolve(agentDir, 'extensions/subagent/config.json'), 'utf8'));
+  assert.equal(config.inlineToolDisplay, 'summary');
   assert.equal(config.fleetView, true);
   assert.equal(config.fleetViewPlacement, 'belowEditor');
   assert.equal(config.asyncWidget, false);

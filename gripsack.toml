@@ -87,6 +87,7 @@ PYTHONPYCACHEPREFIX = "~/.cache/python"
 "~/.local/lib/bash/libflyline.so"  = { tool = "flyline", path = "libflyline.so.1.11.0" }
 "~/.claude/statusline.sh"          = { link = "configs/claude/statusline.sh" }
 "~/.claude/settings.json"          = { copy = "configs/claude/settings.json" }
+"~/.pi/agent/themes/claude-code.json" = { link = "configs/pi/themes/claude-code.json" }
 "~/.bashrc"                        = { block = "configs/shell/bashrc.sh" }
 "~/.profile"                       = { block = "configs/shell/profile.sh" }
 

@@ -1,6 +1,5 @@
 {
   "fleetView": true,
   "fleetViewPlacement": "belowEditor",
-  "asyncWidget": true,
-  "asyncWidgetLayout": "rows"
+  "asyncWidget": false
 }

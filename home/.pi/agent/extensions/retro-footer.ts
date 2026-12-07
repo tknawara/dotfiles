@@ -29,6 +29,7 @@ export default function (pi: ExtensionAPI) {
   let refreshFooter: (() => void) | undefined;
   let redraw: (() => void) | undefined;
   const shells = new Set<string>();
+  let renderDock: ((width: number) => string[]) | undefined;
 
   function install(ctx: ExtensionContext) {
     if (ctx.mode !== "tui") return;
@@ -75,6 +76,7 @@ export default function (pi: ExtensionAPI) {
         clearInterval(timer);
         unsubscribe();
         if (dispose === stop) {
+          renderDock = undefined;
           redraw = undefined;
           refreshFooter = undefined;
           dispose = undefined;
@@ -83,35 +85,42 @@ export default function (pi: ExtensionAPI) {
       dispose = stop;
       void refresh();
 
-      return {
-        dispose: stop,
-        invalidate() {},
-        render(width: number): string[] {
-          if (width < 1) return [];
-          const fallback = theme.fg("dim", `${ctx.model?.id ?? "pi"} :: ${ctx.cwd}`);
-          const lines = wrapTextWithAnsi(line || fallback, width);
-          const statuses = footerData.getExtensionStatuses();
-          const clean = (s: string) => s.replace(/[\r\n\t]/g, " ").trim();
-          const working = !ctx.isIdle() || shells.size > 0;
-          // Mirror Pi's editor prefix, not an inferred permission mode. An agent-run
-          // bash tool affects the shell count, not what the user's next input means.
-          const draft = ctx.ui.getEditorText().trimStart();
-          const shell = draft.startsWith("!!") ? "shell (no context)" : draft.startsWith("!") ? "shell" : undefined;
-          const policy = statuses.get("dotfiles-workflow-mode");
-          const activity = [policy && theme.fg("warning", policy), shell && theme.fg("bashMode", shell),
-            theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
-            shells.size && `${shells.size} shell${shells.size === 1 ? "" : "s"}`,
-            fleet && theme.fg("dim", "/tasks for agents")].filter(Boolean).join(" · ");
-          lines.push(...statusRows(activity, clean(statuses.get("usage") ?? ""), width, theme));
-          const others = [...statuses].filter(([key]) => key !== "usage" && key !== "dotfiles-workflow-mode").sort(([a], [b]) => a.localeCompare(b));
-          if (others.length) lines.push(truncateToWidth(others.map(([, s]) => clean(s)).join(" "), width));
-          return lines.map((text) => truncateToWidth(text, width));
-        },
+      renderDock = (width: number): string[] => {
+        if (width < 1) return [];
+        const fallback = theme.fg("dim", `${ctx.model?.id ?? "pi"} :: ${ctx.cwd}`);
+        const lines = wrapTextWithAnsi(line || fallback, width);
+        const statuses = footerData.getExtensionStatuses();
+        const clean = (s: string) => s.replace(/[\r\n\t]/g, " ").trim();
+        const working = !ctx.isIdle() || shells.size > 0;
+        // Mirror Pi's editor prefix, not an inferred permission mode. An agent-run
+        // bash tool affects the shell count, not what the user's next input means.
+        const draft = ctx.ui.getEditorText().trimStart();
+        const shell = draft.startsWith("!!") ? "shell (no context)" : draft.startsWith("!") ? "shell" : undefined;
+        const policy = statuses.get("dotfiles-workflow-mode");
+        const activity = [policy && theme.fg("warning", policy), shell && theme.fg("bashMode", shell),
+          theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
+          shells.size && `${shells.size} shell${shells.size === 1 ? "" : "s"}`,
+          fleet && theme.fg("dim", "/tasks for agents")].filter(Boolean).join(" · ");
+        lines.push(...statusRows(activity, clean(statuses.get("usage") ?? ""), width, theme));
+        const others = [...statuses].filter(([key]) => key !== "usage" && key !== "dotfiles-workflow-mode").sort(([a], [b]) => a.localeCompare(b));
+        if (others.length) lines.push(truncateToWidth(others.map(([, s]) => clean(s)).join(" "), width));
+        return lines.map((text) => truncateToWidth(text, width));
       };
+      // Pi's footer slot is always *after* all widgets. Keep its data/disposal
+      // here but paint in our reserved below-editor slot, ahead of active FleetView.
+      return { render: () => [], invalidate() {}, dispose: stop };
     });
   }
 
-  pi.on("session_start", (_event, ctx) => { shells.clear(); install(ctx); });
+  pi.on("session_start", (_event, ctx) => {
+    shells.clear();
+    if (ctx.mode !== "tui") return;
+    // Pi loads user-file extensions before package extensions (including Fleet).
+    // Reserve once, not on every refresh/toggle: replacing a widget moves it to the end.
+    ctx.ui.setWidget("retro-status-dock", () => ({ render: width => renderDock?.(width) ?? [], invalidate() {} }),
+      { placement: "belowEditor" });
+    install(ctx);
+  });
   pi.on("session_shutdown", () => { shells.clear(); dispose?.(); });
   pi.on("agent_start", () => redraw?.());
   pi.on("agent_settled", () => { shells.clear(); redraw?.(); });

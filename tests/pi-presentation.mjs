@@ -1,10 +1,10 @@
 // Run through bash tests/check-pi.sh (Node 22.19+; no model calls).
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { DefaultResourceLoader, getMarkdownTheme, initTheme } from '@earendil-works/pi-coding-agent';
-import { CombinedAutocompleteProvider, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
+import { DefaultResourceLoader, getMarkdownTheme, initTheme, UserMessageComponent } from '@earendil-works/pi-coding-agent';
+import { CombinedAutocompleteProvider, Container, Spacer, Text, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
 import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
@@ -113,18 +113,21 @@ test('workflow modes guard tool calls, including nested and overridden tools, an
 
 test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', () => {
   const handlers = {}, statuses = new Map();
-  let view, idle = true, draft = '';
+  let view, footerSlot, idle = true, draft = '';
   footer({ on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
     getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
     exec: async () => ({ code: 0, stdout: 'retro' }) });
   const ctx = { mode: 'tui', cwd: '/repo', isIdle: () => idle, getContextUsage: () => undefined,
-    ui: { getEditorText: () => draft, setFooter: fn => { view = fn({ requestRender() {} }, theme, {
+    ui: { getEditorText: () => draft, setWidget: (key, make, opts) => {
+      assert.equal(key, 'retro-status-dock'); assert.equal(opts.placement, 'belowEditor'); view = make();
+    }, setFooter: fn => { footerSlot = fn({ requestRender() {} }, theme, {
       onBranchChange: () => () => {}, getExtensionStatuses: () => statuses }); } } };
   const render = width => view.render(width).map(stripTerminalSequences);
   handlers.session_start({}, ctx);
   try {
     statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
     statuses.set('another', 'other status');
+    assert.deepEqual(footerSlot.render(100), []); // No duplicate below FleetView.
     const rows = render(100);
     assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
     assert.equal(visibleWidth(rows[1]), 100);
@@ -202,21 +205,58 @@ test('live prompt marker occupies padding, never input or continuation text', ()
   assert.doesNotMatch(stripTerminalSequences(editor.render(20)[1]), /❯/);
 });
 
-test('scrollback overlay matches the shaded prompt card without a Pinned label', () => {
-  const handlers = {};
-  let widget, overlay;
-  userPrompt({ on: (k, fn) => { handlers[k] = fn; }, registerCommand() {}, registerMarkdownTransformer() {} });
-  const tui = { mode: 'fullscreen', isFollowingOutput: false, hasOverlay: () => false,
-    showOverlay: (component, opts) => { assert.equal(opts.maxHeight, 3); overlay = component; return { hide() {} }; }, requestRender() {} };
-  const ctx = { mode: 'tui', ui: { theme, getEditorComponent: () => true,
-    setWidget: (_, factory) => { widget = factory(tui); } }, sessionManager: { getBranch: () => [] } };
+test('only the native, keyboard-navigable FleetView is enabled, below the editor', async () => {
+  const config = JSON.parse(await readFile(resolve(agentDir, 'extensions/subagent/config.json'), 'utf8'));
+  assert.equal(config.fleetView, true);
+  assert.equal(config.fleetViewPlacement, 'belowEditor');
+  assert.equal(config.asyncWidget, false);
+});
+
+test('sticky strip tracks painted turn bounds while scrolling, not the last user message', t => {
+  const handlers = {}, doc = new Container(), chat = new Container();
+  doc.addChild(new Spacer(2)); doc.addChild(new Spacer(1)); doc.addChild(chat);
+  const a = new UserMessageComponent('❯ First question'), b = new UserMessageComponent('❯ A longer second question that wraps');
+  const answer = new Text('❯ not a user prompt\n'.repeat(8), 0, 0);
+  chat.addChild(a); chat.addChild(answer); chat.addChild(b); chat.addChild(new Spacer(12));
+  let widget, overlay, tick, toggle, selection = false;
+  t.mock.method(globalThis, 'setInterval', fn => { tick = fn; return { unref() {} }; });
+  userPrompt({ on: (k, fn) => { handlers[k] = fn; }, registerCommand: (_, cmd) => { toggle = cmd.handler; }, registerMarkdownTransformer() {} });
+  const tui = { mode: 'fullscreen', children: [doc], terminal: { rows: 10 }, isFollowingOutput: false, viewportTop: 0,
+    hasActiveSelection: () => selection, hasOverlay: () => Boolean(overlay),
+    showOverlay: (component, opts) => { assert.equal(opts.maxHeight, 1); assert.ok(opts.nonCapturing); overlay = component;
+      return { hide() { overlay = undefined; } }; }, requestRender() {} };
+  const ctx = { mode: 'tui', ui: { theme, getEditorComponent: () => true, notify() {},
+    setWidget: (_, factory) => { widget = factory(tui); } } };
   handlers.session_start({}, ctx);
+  const at = top => { tui.viewportTop = top; tick(); return overlay && stripTerminalSequences(overlay.render(50)[0]).trim(); };
   try {
-    handlers.message_start({ message: { role: 'user', content: 'Please check the colors.' } }, ctx);
-    const expected = [' '.repeat(32), ' ❯ Please check the colors.'.padEnd(32), ' '.repeat(32)];
-    assert.deepEqual(overlay.render(32), expected.map(s => theme.style(s, { fg: 'userMessageText', bg: 'userMessageBg' })));
-    for (const width of [1, 3, 8]) assert.ok(overlay.render(width).every(line => visibleWidth(line) <= width));
+    const w = 22, bg = /\x1b\[48;/;
+    assert.match(a.render(w)[0], bg);
+    doc.render(w); tick(); doc.render(w);
+    assert.doesNotMatch(a.render(w)[0], bg); // Same physical padding, now unshaded.
+    assert.match(a.render(w)[1], bg); assert.doesNotMatch(a.render(w).at(-1), bg);
+    const aEnd = 3 + a.render(w).length, bStart = aEnd + answer.render(w).length, bEnd = bStart + b.render(w).length;
+    assert.equal(at(0), undefined); assert.equal(at(aEnd - 1), undefined);
+    assert.equal(at(aEnd), '❯ First question'); assert.equal(at(bStart - 1), '❯ First question');
+    assert.equal(at(bStart), undefined); assert.equal(at(bEnd - 1), undefined);
+    assert.equal(at(bEnd), '❯ A longer second question that wraps');
+    assert.equal(at(aEnd), '❯ First question');
+    chat.addChild(new UserMessageComponent('❯ Future turn')); doc.render(w);
+    assert.equal(at(aEnd), '❯ First question'); // Same viewport during an append.
+    answer.setText('expanded tool output\n'.repeat(25)); doc.render(w);
+    assert.equal(at(bEnd), '❯ First question'); // Layout changed before B.
+    assert.ok(overlay.render(3).every(l => visibleWidth(l) <= 3));
+    selection = true; assert.equal(at(aEnd), undefined); selection = false;
+    tui.isFollowingOutput = true; assert.equal(at(aEnd), undefined); tui.isFollowingOutput = false;
+    tui.mode = 'regular'; assert.equal(at(aEnd), undefined); tui.mode = 'fullscreen';
+    tui.terminal.rows = 1; assert.equal(at(aEnd), undefined); tui.terminal.rows = 10;
+    tui.hasOverlay = () => true; assert.equal(at(aEnd), undefined); tui.hasOverlay = () => Boolean(overlay);
+    doc.render(12); assert.equal(at(3 + a.render(12).length), '❯ First question');
+    toggle('', ctx); assert.equal(at(aEnd + 2), undefined);
+    toggle('', ctx); chat.clear(); doc.render(w); assert.equal(at(aEnd), undefined);
+    chat.addChild(a); doc.render(w); tick();
   } finally { widget.dispose(); }
+  assert.match(a.render(22)[0], /\x1b\[48;/); // Restored on unload.
 });
 
 test('failed tool calls have a filled red dot', () => {

@@ -35,8 +35,8 @@ zoxide = "github:ajeetdsouza/zoxide@v0.10.0"
 # Bash belongs to the prefix but the user's interactive shell stays /bin/bash.
 [tools.cli-conda]
 conda = "helix"
-with = ["tmux", "htop", "gh", "bash"]
-bin = ["hx", "tmux", "htop", "gh"]
+with = ["tmux", "htop", "gh", "bash", "jq", "strace"]
+bin = ["hx", "tmux", "htop", "gh", "jq", "strace"]
 glibc = "2.28"
 
 [tools.python]
@@ -49,6 +49,16 @@ with = [
 ]
 bin = ["python", "python3", "ipython", "pytest", "ruff"]
 glibc = "2.28"
+
+# Host Rust for quick builds and tests; gripsack's gates run the same 1.98.0
+# in Docker. rustc links through `cc`, so the prefix carries conda's gcc,
+# exposed only as `cc` (gcc/g++ for C++ stay in cppenv).
+[tools.rust]
+conda = "rust"
+version = "1.98.0"
+with = ["gcc", "sysroot_linux-64=2.39"]
+bin = ["cargo", "rustc", "rustdoc", "rustfmt", "cargo-fmt", "cargo-clippy", "clippy-driver", { cc = "bin/gcc" }]
+glibc = "2.39"
 
 # Process-scoped tools for cppenv. The clangd hook can reference the compiler
 # in this prefix without putting it on the normal shell's PATH.

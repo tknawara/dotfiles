@@ -9,7 +9,7 @@ version=1.0.1
 stage() { printf '\n==> %s\n' "$1"; }
 usage() {
   echo 'Usage: ./install.sh [all|profile|check|plan|agents]'
-  echo 'With no arguments, install the home environment, Codex CLI and Claude Code.'
+  echo 'With no arguments, install the home environment, Codex CLI, Claude Code, Pi and its packages.'
 }
 
 mode=${1:-all}
@@ -35,8 +35,22 @@ install_agents() {
     curl -fsSL --retry 3 https://claude.ai/install.sh -o "$installer"
     bash "$installer"
   fi
+  # The managed Pi launcher can live here even before a new shell picks up PATH.
+  local PATH="$PATH:${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/bin"
+  if ! command -v pi >/dev/null; then
+    stage 'Install Pi'
+    curl -fsSL --retry 3 https://pi.dev/install.sh -o "$installer"
+    sh "$installer"
+  fi
   codex --version
   claude --version
+  pi --version
+
+  stage 'Restore Pi packages'
+  local package
+  while IFS= read -r package; do
+    pi install "$package"
+  done < "$repo/configs/pi/packages.txt"
 }
 
 if [[ $mode == agents ]]; then

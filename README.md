@@ -16,7 +16,7 @@ git clone https://github.com/tknawara/dotfiles.git ~/workspace/dotfiles
 cd ~/workspace/dotfiles
 ```
 
-The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex and Claude Code CLIs using their native installers. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
+The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex, Claude Code and Pi CLIs using their native installers, then restores Pi's user packages. Existing CLIs are kept. For an unattended fresh Pi install, provide Node.js 22.19+ and npm. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
 
 On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To preview the locked changes, run `./install.sh plan`. After installation, `grip status` shows the active generation and `command -v hx rg tmux` shows which executables your shell uses.
 
@@ -32,12 +32,13 @@ On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To p
 | python | conda-forge Python 3.13 with numpy, pandas, polars, scipy, httpx, rich, … shadowing Ubuntu's `python3` |
 | rust | conda-forge Rust 1.98.0 (cargo, rustfmt, clippy) with `cc` from conda gcc for linking; the same version gripsack's Docker gates use |
 | claude code | statusline (same retro style), settings (tracked copy) |
-| pi | Claude Code–inspired theme (select `claude-code` in `/settings`; Pi's local settings and authentication are not managed) |
+| pi | Claude Code–inspired theme (select `claude-code` in `/settings`), syntax-highlighted edit diffs, a Claude-style working row above the prompt, and a matching retro statusline (toggle with `/retro-footer`); Pi's local settings and authentication are not managed |
 | windows (WSL) | the matching oh-my-posh theme for PowerShell |
 
 ## Maintaining the profile
 
 - `gripsack.toml` declares the tools, environments and file destinations. `home/` mirrors `~`: every file in it is linked to the same path under your home, and `[files]` lists only the exceptions (tracked copies, `.bashrc`/`.profile` blocks, files from tools). `configs/` keeps the Windows-side PowerShell theme, and `hooks/clangd-gcc15.bash` configures clangd for projects under `~/workspace/cpp`.
+- `configs/pi/packages.txt` pins third-party Pi packages (one `pi install` source per line). Edit it and run `./install.sh agents` to restore them without reapplying the profile. This adds or updates the listed packages; it doesn't remove other packages or copy Pi credentials. Local extensions and the theme live in `home/.pi/agent/` and deploy with `./install.sh profile`. Run `/reload` in an open Pi after either change.
 - `gripsack.lock` records exact artifacts and Conda packages. To change a pinned GitHub release, edit its version in the manifest, run `grip lock`, review the diff, and commit both files. Installs use the committed lock.
 - `cppenv` opens the GCC 15 environment in the current directory. For a single command, use `grip --home --locked run -e cpp -- g++ --version`. Exit the shell to return to the host compiler.
 - `grip plan` reports drift. Review any conflicting local file before authorizing a takeover of that path. If Gripsack reports legacy 0.x state (E0502), preserve the old state and deployed files before migrating them. [Gripsack migration guide](https://github.com/gripsack-dev/gripsack/wiki/Migrating-to-1.0)

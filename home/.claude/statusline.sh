@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 # Retro statusline (Catppuccin Mocha, green):   OPUS 5.5 :: ~/workspace/gripsack :: main* :: ctx 48% :: 14:32
-in=$(cat)
+# Pi calls the same renderer with positional data, without needing jq.
+if [[ $1 == --render && $# == 4 ]]; then
+  model=$2; dir=$3; pct=$4
+else
+  in=$(cat)
+  model=$(jq -r '.model.display_name // "claude"' <<<"$in")
+  dir=$(jq -r '.workspace.current_dir // .cwd // empty' <<<"$in")
+  pct=$(jq -r '.context_window.used_percentage // empty' <<<"$in")
+fi
+model=${model^^}; dir=${dir:-$PWD}
 source ~/.config/retro-prompt/lib.bash
 SEP=" ${__RP_OV}::${__RP_R} "
-model=$(jq -r '.model.display_name // "claude"' <<<"$in"); model=${model^^}
-dir=$(jq -r '.workspace.current_dir // .cwd // empty' <<<"$in"); dir=${dir:-$PWD}
-pct=$(jq -r '.context_window.used_percentage // empty' <<<"$in")
 
 __rp_git "$dir"; __rp_path "$dir"
 out="${__RP_OSC}${__RP_OS}${__RP_R} ${__RP_GRN}${__RP_B}${model}${__RP_R}${SEP}${REPLY}"

@@ -16,7 +16,7 @@ git clone https://github.com/tknawara/dotfiles.git ~/workspace/dotfiles
 cd ~/workspace/dotfiles
 ```
 
-The installer bootstraps Gripsack **1.0.1**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex, Claude Code and Pi CLIs using their native installers, then restores Pi's managed preferences and user packages. Existing CLIs are kept. For an unattended fresh Pi install, provide Node.js 22.19+ and npm. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
+The installer bootstraps Gripsack **1.0.2**, registers this checkout as your home workspace, checks the committed lock, previews the changes and applies them. It then installs any missing Codex, Claude Code and Pi CLIs using their native installers, then restores Pi's managed preferences and user packages. Existing CLIs are kept. For an unattended fresh Pi install, provide Node.js 22.19+ and npm. Sign in when you first launch each CLI. Both installers run as your Linux user. On WSL the profile also deploys Tarek's PowerShell theme on C:.
 
 On later runs, use `git pull --ff-only && ./install.sh` from your checkout. To preview the locked changes, run `./install.sh plan`. After installation, `grip status` shows the active generation and `command -v hx rg tmux` shows which executables your shell uses.
 

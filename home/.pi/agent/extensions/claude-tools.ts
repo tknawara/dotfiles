@@ -5,8 +5,9 @@ import { backgroundAnsi, Box, Container, parseColor, replaceControlCharacters, s
 
 const verbs = { bash: "Bash", read: "Read", write: "Write", edit: "Edit" } as const;
 // Claude dark roles without Pi theme tokens (Pi's toolDiffAdded/Removed are foregrounds).
-const added = parseColor("#225c2b"), removed = parseColor("#7a2936");
-const addedWord = parseColor("#38a660"), removedWord = parseColor("#b3596b");
+const added = parseColor("#022800"), removed = parseColor("#3d0100");
+const addedWord = parseColor("#044700"), removedWord = parseColor("#5c0200");
+const addedGutter = parseColor("#50c850"), removedGutter = parseColor("#dc5a5a");
 const words = new Intl.Segmenter("en", { granularity: "word" });
 const written = parseColor("#173d28"); // Quieter than actual edit additions: Write can overwrite a file.
 
@@ -127,7 +128,7 @@ function editPreview(view: Box | Container, diff: string, path: string, theme: T
       view.addChild(new Text(theme.fg("dim", source), 0, 0));
       continue;
     }
-    const gutter = theme.fg(sign === " " ? "dim" : "text", `${sign}${number} `);
+    const gutter = theme.style(`${sign}${number} `, { fg: sign === "+" ? addedGutter : sign === "-" ? removedGutter : "dim" });
     const bg = sign === "+" ? added : sign === "-" ? removed : undefined;
     const code = highlightCode(source, lang)[0] ?? source;
     const marked = markWords(code, spans, sign === "+" ? addedWord : removedWord, theme);

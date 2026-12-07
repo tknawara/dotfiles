@@ -1,12 +1,15 @@
 // Run through bash tests/check-pi.sh (Node 22.19+; no model calls).
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
+import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { DefaultResourceLoader, getMarkdownTheme, initTheme } from '@earendil-works/pi-coding-agent';
-import { colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
+import { CombinedAutocompleteProvider, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
 import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
+import footer from '../home/.pi/agent/extensions/retro-footer.ts';
+import paths from '../home/.pi/agent/extensions/path-completion.ts';
 import userPrompt from '../home/.pi/agent/extensions/user-prompt.ts';
 
 const agentDir = resolve('home/.pi/agent');
@@ -18,6 +21,38 @@ assert.deepEqual(diagnostics, []);
 const theme = themes.find(t => t.name === 'claude-code');
 assert.ok(theme);
 initTheme(theme.name);
+
+test('@directory/ suggests recent downloads, fuzzy-matches names, and keeps native insertion and fallbacks', async () => {
+  const root = await mkdtemp(resolve('completion-'));
+  try {
+    const dir = resolve(root, 'Downloads');
+    await mkdir(dir);
+    await mkdir(resolve(dir, 'My folder'));
+    const shot = 'Screenshot 2026-12-07 194716.png';
+    await writeFile(resolve(dir, shot), '');
+    await writeFile(resolve(dir, 'a.txt'), '');
+    await utimes(resolve(dir, 'a.txt'), 1, 1);
+    const native = new CombinedAutocompleteProvider([], root, null);
+    let provider, delegated = 0;
+    native.getSuggestions = async () => { delegated++; return null; };
+    paths({ on: (_, start) => start({}, { mode: 'tui', cwd: root, ui: {
+      addAutocompleteProvider: build => { provider = build(native); } } }) });
+    const suggest = (s, signal = new AbortController().signal) => provider.getSuggestions([s], 0, s.length, { signal });
+    assert.equal((await suggest(`@${dir}/`)).items[0].label, shot);
+    const input = 'look @Downloads/scr1947';
+    const { items, prefix } = await suggest(input);
+    assert.deepEqual(items, [{ label: shot, value: `@"Downloads/${shot}"` }]);
+    assert.equal(provider.applyCompletion([input], 0, input.length, items[0], prefix).lines[0], `look @"Downloads/${shot}" `);
+    const folder = '@"Downloads/My f';
+    const f = await suggest(folder);
+    const completed = provider.applyCompletion([folder], 0, folder.length, f.items[0], f.prefix);
+    assert.equal(completed.lines[0], '@"Downloads/My folder/"');
+    assert.equal(completed.cursorCol, completed.lines[0].length - 1);
+    for (const q of ['/tasks', '@foo', 'a@Downloads/foo', '@missing/no-match']) assert.equal(await suggest(q), null);
+    assert.equal(await suggest('@Downloads/', AbortSignal.abort()), null);
+    assert.equal(delegated, 4);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
 
 test('/tasks dispatches only to a loaded fleet command, never a fallback model prompt', () => {
   let handler, commands = [], sent = [], warnings = [];
@@ -44,6 +79,45 @@ function preview(diff, expanded = false, width = 100) {
   return lines;
 }
 
+test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', () => {
+  const handlers = {}, statuses = new Map();
+  let view, idle = true;
+  footer({ on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
+    getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
+    exec: async () => ({ code: 0, stdout: 'retro' }) });
+  const ctx = { mode: 'tui', cwd: '/repo', isIdle: () => idle, getContextUsage: () => undefined,
+    ui: { setFooter: fn => { view = fn({ requestRender() {} }, theme, {
+      onBranchChange: () => () => {}, getExtensionStatuses: () => statuses }); } } };
+  const render = width => view.render(width).map(stripTerminalSequences);
+  handlers.session_start({}, ctx);
+  try {
+    statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
+    statuses.set('another', 'other status');
+    const rows = render(100);
+    assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
+    assert.equal(visibleWidth(rows[1]), 100);
+    assert.equal(rows[2], 'other status');
+    idle = false;
+    for (const id of ['a', 'a', 'b']) handlers.tool_execution_start({ toolName: 'bash', toolCallId: id });
+    handlers.tool_execution_start({ toolName: 'read', toolCallId: 'c' });
+    assert.match(render(100)[1], /^⏵⏵ working · 2 shells/);
+    handlers.tool_execution_end({ toolCallId: 'a' });
+    assert.match(render(100)[1], /^⏵⏵ working · 1 shell ·/);
+    const narrow = render(24);
+    assert.ok(narrow.every(s => visibleWidth(s) <= 24));
+    assert.match(narrow.join(' '), /66%/);
+    assert.match(narrow.join(' '), /weekly/);
+    assert.doesNotMatch(narrow.join(' '), /[▰▱]/);
+    idle = true;
+    handlers.agent_settled();
+    statuses.set('usage', 'usage err: unavailable');
+    assert.match(render(70)[1], /^ready · \/tasks for agents +usage err: unavailable$/);
+    statuses.clear();
+    assert.deepEqual(render(70).slice(1), ['ready · /tasks for agents']);
+    assert.deepEqual(render(0), []);
+  } finally { handlers.session_shutdown(); }
+});
+
 test('live prompt marker occupies padding, never input or continuation text', () => {
   let factory;
   const handlers = {};
@@ -61,6 +135,21 @@ test('live prompt marker occupies padding, never input or continuation text', ()
   assert.ok(editor.render(4).every(l => visibleWidth(l) <= 4));
   ui.theme = { name: 'light' };
   assert.doesNotMatch(stripTerminalSequences(editor.render(20)[1]), /❯/);
+});
+
+test('scrollback overlay shows only the prompt text, not a label or prompt marker', () => {
+  const handlers = {};
+  let widget, overlay;
+  userPrompt({ on: (k, fn) => { handlers[k] = fn; }, registerCommand() {}, registerMarkdownTransformer() {} });
+  const tui = { mode: 'fullscreen', isFollowingOutput: false, hasOverlay: () => false,
+    showOverlay: component => { overlay = component; return { hide() {} }; }, requestRender() {} };
+  const ctx = { mode: 'tui', ui: { theme, getEditorComponent: () => true,
+    setWidget: (_, factory) => { widget = factory(tui); } }, sessionManager: { getBranch: () => [] } };
+  handlers.session_start({}, ctx);
+  try {
+    handlers.message_start({ message: { role: 'user', content: 'Please check the colors.' } }, ctx);
+    assert.equal(stripTerminalSequences(overlay.render(32)[0]).trimEnd(), 'Please check the colors.');
+  } finally { widget.dispose(); }
 });
 
 test('failed tool calls have a filled red dot', () => {
@@ -131,9 +220,14 @@ test('edits preserve syntax and text, and highlight words independently of the l
   assert.ok(lines.map(stripTerminalSequences).some(l => l.includes(after)));
   const added = lines.find(l => stripTerminalSequences(l).includes(after));
   assert.match(added, /\x1b\[38;/); // syntax foreground
-  assert.match(added, /\x1b\[48;2;34;92;43m/); // added line
-  assert.match(added, /\x1b\[48;2;56;166;96m/); // added word
-  assert.doesNotMatch(preview('+1 unpaired').join(''), /\x1b\[48;2;56;166;96m/);
+  assert.match(added, /\x1b\[48;2;2;40;0m/); // Claude dark added line
+  assert.match(added, /\x1b\[48;2;4;71;0m/); // added word
+  assert.match(added, /\x1b\[38;2;80;200;80m/); // added gutter
+  assert.doesNotMatch(preview('+1 unpaired').join(''), /\x1b\[48;2;4;71;0m/);
+  const removed = lines.find(l => stripTerminalSequences(l).includes(before));
+  assert.match(removed, /\x1b\[48;2;61;1;0m/);
+  assert.match(removed, /\x1b\[48;2;92;2;0m/);
+  assert.match(removed, /\x1b\[38;2;220;90;90m/);
   preview(diff, false, 13);
 });
 

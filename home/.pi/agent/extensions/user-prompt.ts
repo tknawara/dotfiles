@@ -75,7 +75,7 @@ export default function (pi: ExtensionAPI) {
           overlay = tui.showOverlay({
             invalidate() {},
             render(width) {
-              const line = truncateToWidth(` Pinned ❯ ${text}`, width, "…", true);
+              const line = truncateToWidth(text, width, "…", true);
               return [ctx.ui.theme.style(line, { fg: "userMessageText", bg: "userMessageBg" })];
             },
           }, { anchor: "top-left", width: "100%", maxHeight: 1, nonCapturing: true, visible: shouldShow });

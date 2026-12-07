@@ -1,12 +1,34 @@
 // Match the Claude Code statusline using the same shell renderer.
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
+import { truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+
+// pi-usage owns quota data, window ordering and reset countdowns. Decorate only
+// its known ChatGPT plan format; pass other providers, errors and hints through.
+function statusRows(left: string, usage: string, width: number, theme: Theme): string[] {
+  const leftWidth = visibleWidth(left);
+  const align = (s: string) => " ".repeat(Math.max(0, width - visibleWidth(s))) + s;
+  let right = usage;
+  if (/^chatgpt plan /i.test(usage)) {
+    const bars = usage.replace(/\b(100|[1-9]?\d)%/g, (label, pct) => {
+      const filled = Math.round(Number(pct) * 8 / 100);
+      return theme.fg("accent", "▰".repeat(filled)) + theme.fg("dim", "▱".repeat(8 - filled)) + ` ${label}`;
+    });
+    if (leftWidth + 2 + visibleWidth(bars) <= width) right = bars;
+  }
+  if (right && leftWidth + 2 + visibleWidth(right) <= width) {
+    return [left + " ".repeat(width - leftWidth - visibleWidth(right)) + right];
+  }
+  // On narrow screens omit the meter before dropping any quota/reset information.
+  return [...wrapTextWithAnsi(left, width), ...(right ? wrapTextWithAnsi(right, width).map(align) : [])];
+}
 
 export default function (pi: ExtensionAPI) {
   let dispose: (() => void) | undefined;
   let refreshFooter: (() => void) | undefined;
+  let redraw: (() => void) | undefined;
+  const shells = new Set<string>();
 
   function install(ctx: ExtensionContext) {
     if (ctx.mode !== "tui") return;
@@ -14,6 +36,9 @@ export default function (pi: ExtensionAPI) {
       const controller = new AbortController();
       let pending = false;
       let line = "";
+      redraw = () => tui.requestRender();
+      const commands = new Set(pi.getCommands().filter(c => c.source === "extension").map(c => c.name));
+      const fleet = commands.has("tasks") && commands.has("subagents-fleet");
 
       // Git status invokes a subprocess; keep it off the synchronous render path.
       async function refresh() {
@@ -50,6 +75,7 @@ export default function (pi: ExtensionAPI) {
         clearInterval(timer);
         unsubscribe();
         if (dispose === stop) {
+          redraw = undefined;
           refreshFooter = undefined;
           dispose = undefined;
         }
@@ -64,18 +90,31 @@ export default function (pi: ExtensionAPI) {
           if (width < 1) return [];
           const fallback = theme.fg("dim", `${ctx.model?.id ?? "pi"} :: ${ctx.cwd}`);
           const lines = wrapTextWithAnsi(line || fallback, width);
-          const statuses = [...footerData.getExtensionStatuses().entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([, text]) => text.replace(/[\r\n\t]/g, " ").trim());
-          if (statuses.length) lines.push(truncateToWidth(statuses.join(" "), width));
+          const statuses = footerData.getExtensionStatuses();
+          const clean = (s: string) => s.replace(/[\r\n\t]/g, " ").trim();
+          const working = !ctx.isIdle() || shells.size > 0;
+          const activity = [theme.fg(working ? "accent" : "dim", working ? "⏵⏵ working" : "ready"),
+            shells.size && `${shells.size} shell${shells.size === 1 ? "" : "s"}`,
+            fleet && theme.fg("dim", "/tasks for agents")].filter(Boolean).join(" · ");
+          lines.push(...statusRows(activity, clean(statuses.get("usage") ?? ""), width, theme));
+          const others = [...statuses].filter(([key]) => key !== "usage").sort(([a], [b]) => a.localeCompare(b));
+          if (others.length) lines.push(truncateToWidth(others.map(([, s]) => clean(s)).join(" "), width));
           return lines.map((text) => truncateToWidth(text, width));
         },
       };
     });
   }
 
-  pi.on("session_start", (_event, ctx) => install(ctx));
-  pi.on("session_shutdown", () => dispose?.());
+  pi.on("session_start", (_event, ctx) => { shells.clear(); install(ctx); });
+  pi.on("session_shutdown", () => { shells.clear(); dispose?.(); });
+  pi.on("agent_start", () => redraw?.());
+  pi.on("agent_settled", () => { shells.clear(); redraw?.(); });
+  pi.on("tool_execution_start", e => {
+    if (e.toolName !== "bash" && e.toolName !== "powershell") return;
+    shells.add(e.toolCallId);
+    redraw?.();
+  });
+  pi.on("tool_execution_end", e => { if (shells.delete(e.toolCallId)) redraw?.(); });
   pi.on("model_select", () => refreshFooter?.());
   pi.on("thinking_level_select", () => refreshFooter?.());
   pi.on("turn_end", () => refreshFooter?.());

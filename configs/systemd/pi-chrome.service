@@ -1,0 +1,17 @@
+[Unit]
+Description=Pi browser bridge to a dedicated Windows Chrome profile
+ConditionVirtualization=wsl
+
+[Service]
+Type=exec
+# The WSL user manager does not inherit the interactive shell's Windows PATH.
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/mnt/c/Windows/System32:/mnt/c/Windows/System32/WindowsPowerShell/v1.0:/mnt/c/Program Files/Git/cmd"
+ExecStart=%h/.local/bin/pi-chrome
+# Let callers use the browser immediately after 'systemctl --user start'.
+ExecStartPost=/usr/bin/curl --noproxy * --fail --silent --output /dev/null --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:9222/json/version
+TimeoutStartSec=25s
+# socat handles SIGTERM and returns 128 + 15 on a normal service stop.
+SuccessExitStatus=143
+
+[Install]
+WantedBy=default.target

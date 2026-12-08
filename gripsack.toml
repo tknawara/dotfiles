@@ -104,6 +104,7 @@ CC_x86_64_unknown_linux_gnu = "rust-cc"
 "~/.local/lib/bash/libflyline.so"  = { tool = "flyline", path = "libflyline.so.1.11.0" }
 
 [environments.wsl.files]
+"~/.config/systemd/user/pi-chrome.service" = { copy = "configs/systemd/pi-chrome.service" }
 "/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json" = { copy = "configs/powershell/retro-amber.omp.json" }
 
 [home]

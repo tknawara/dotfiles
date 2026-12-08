@@ -56,9 +56,12 @@ jobs:
           for file in home/.pi/agent/{extensions/*.ts,themes/*.json}; do
             cmp "$file" "$HOME/${file#home/}"
           done
+          cmp home/.pi/agent/AGENTS.md "$HOME/.pi/agent/AGENTS.md"
           cmp home/.pi/agent/extensions/subagent/config.json "$HOME/.pi/agent/extensions/subagent/config.json"
           bash tests/check-pi.sh
           # No Windows interop in CI: verify the helpers without opening Chrome or capturing a screen.
+          cmp configs/systemd/pi-chrome.service "$HOME/.config/systemd/user/pi-chrome.service"
+          cmp home.wsl/.agents/skills/wsl-browser-check/SKILL.md "$HOME/.agents/skills/wsl-browser-check/SKILL.md"
           pi-chrome --help
           pi-screenshot --help
           yt-dlp --version

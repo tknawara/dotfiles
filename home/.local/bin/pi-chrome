@@ -3,7 +3,7 @@
 set -euo pipefail
 die() { printf 'pi-chrome: %s\n' "$*" >&2; exit 1; }
 if [[ ${1:-} == --help ]]; then
-  echo 'Usage: pi-chrome   # leave running; use /browser-setup in Pi. Ctrl+C stops the bridge.'
+  echo 'Usage: pi-chrome (foreground), or: systemctl --user start pi-chrome.service (WSL background service)'
   exit
 fi
 (( $# == 0 )) || die 'unexpected arguments (see --help)'
@@ -46,5 +46,5 @@ done
 (( i < 50 )) || die 'dedicated Chrome did not publish a live DevTools endpoint'
 # CDP advertises the Host header the WSL client used (127.0.0.1:9222),
 # so both discovery and the subsequent WebSocket traverse the same relay.
-echo 'Pi Chrome: leave this terminal open, then /browser-setup in Pi. Ctrl+C stops the bridge.'
+echo 'Pi Chrome: starting the loopback bridge on 127.0.0.1:9222 for /browser-setup.'
 PATH="$relay_bin:$PATH" exec socat TCP4-LISTEN:9222,bind=127.0.0.1,reuseaddr,fork "EXEC:connect.exe -n 127.0.0.1 $port,pipes"

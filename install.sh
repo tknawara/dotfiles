@@ -104,4 +104,9 @@ if [[ $mode == plan ]]; then exit 0; fi
 stage "Apply the $environment environment"
 "$grip" --locked --verbose apply "$environment"
 "$grip" status
+# Make unit changes visible without opening a browser or enabling boot startup.
+if [[ $environment == wsl && -S ${XDG_RUNTIME_DIR:-/nonexistent}/systemd/private ]] && command -v systemctl >/dev/null; then
+  stage 'Reload user systemd units'
+  systemctl --user daemon-reload
+fi
 if [[ $mode == all ]]; then install_agents; fi

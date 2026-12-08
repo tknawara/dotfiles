@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, UserMessageComponent } from '@earendil-works/pi-coding-agent';
-import { CombinedAutocompleteProvider, Editor, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
+import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, ToolExecutionComponent, UserMessageComponent } from '@earendil-works/pi-coding-agent';
+import { CombinedAutocompleteProvider, Editor, Text, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
 import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
@@ -70,7 +70,13 @@ test('/tasks dispatches only to a loaded fleet command, never a fallback model p
 });
 
 let resolveRenderer;
-tools({ registerToolRenderer: fn => { resolveRenderer = fn; } });
+const toolHandlers = {};
+tools({ registerToolRenderer: fn => { resolveRenderer = fn; }, on: (event, fn) => { toolHandlers[event] = fn; } });
+// Most renderer tests resolve without a session, i.e. with the tool's own shell.
+const withSession = (themeName, fn) => {
+  toolHandlers.session_start({}, { mode: 'tui', ui: { theme: { name: themeName } } });
+  try { return fn(); } finally { toolHandlers.session_shutdown(); }
+};
 const native = { renderShell: 'self', renderCall: (_, __, ctx) => ctx.outputPad, renderResult: () => 'native result' };
 const edit = resolveRenderer('edit', () => native);
 function preview(diff, expanded = false, width = 100) {
@@ -234,7 +240,7 @@ test('working row nests a muted tip, leaves a row below it and compacts actual u
 test('Claude input marker occupies only the first gutter cell, never the draft', () => {
   let factory;
   const ui = { theme, getEditorComponent: () => undefined, setEditorComponent: make => { factory = make; } };
-  promptMarker({ on: (_, start) => start({}, { mode: 'tui', ui }) });
+  promptMarker({ registerMarkdownTransformer() {}, on: (event, fn) => fn({}, { mode: 'tui', ui }) });
   const editor = factory({ terminal: { rows: 24 }, requestRender() {} }, { borderColor: s => s }, {});
   assert.match(editor.render(30)[1], /^❯ /);
   assert.equal(editor.getText(), '');
@@ -397,4 +403,94 @@ test('other themes keep their native shell, padding and renderers', () => {
   const ctx = { outputPad: 1, state: {} };
   assert.equal(edit.renderCall({}, { name: 'light' }, ctx), 1);
   assert.equal(edit.renderResult({}, {}, { name: 'light' }, ctx), 'native result');
+});
+
+test('consecutive Claude tool cards are one blank row apart, as in Claude Code', () => {
+  const read = createReadToolDefinition(process.cwd());
+  const rows = def => {
+    const cards = ['a.ts', 'b.ts'].flatMap(path => {
+      const card = new ToolExecutionComponent('read', path, { path }, {}, def, { requestRender() {} }, process.cwd());
+      card.updateResult({ content: [{ type: 'text', text: 'x' }], details: {}, isError: false }, false);
+      return card.render(40).map(l => stripTerminalSequences(l).trim());
+    });
+    return cards;
+  };
+  const claude = withSession('claude-code', () => resolveRenderer('read', () => read));
+  assert.equal(claude.renderShell, 'self');
+  const lines = rows(claude);
+  assert.deepEqual(lines.map(l => l === ''), [true, false, true, false]);
+  assert.match(lines[1], /^● Read\(a\.ts\)$/);
+  // Native padding is kept when the card is built under another theme.
+  assert.equal(withSession('dark', () => resolveRenderer('read', () => read)).renderShell, read.renderShell);
+  assert.equal(withSession('dark', () => resolveRenderer('edit', () => native)).renderShell, 'self');
+});
+
+test('subagent calls show Claude-style agent rows with live activity and usage', () => {
+  const native = { renderCall: () => new Text('native call', 0, 0), renderResult: () => new Text('native result', 0, 0) };
+  const agent = withSession('claude-code', () => resolveRenderer('subagent', () => native));
+  assert.equal(agent.renderShell, 'self');
+  const ctx = (args, extra = {}) => ({ args, outputPad: 1, state: {}, keyHint: () => 'ctrl+o to expand', ...extra });
+  const show = (view, width = 80) => view.render(width).map(l => stripTerminalSequences(l).trimEnd());
+  const single = { agent: 'scout', task: 'Find the auth flow\nand report back' };
+  assert.deepEqual(show(agent.renderCall(single, theme, ctx(single, { isPartial: false }))), [' ● scout(Find the auth flow and report back)']);
+  const running = { mode: 'single', results: [{ agent: 'scout', task: single.task, progress: {
+    status: 'running', currentTool: 'grep', currentToolArgs: 'login src/', toolCount: 7, tokens: 12400, durationMs: 42000, recentTools: [] } }] };
+  assert.deepEqual(show(agent.renderResult({ content: [], details: running }, { expanded: false, isPartial: true }, theme, ctx(single))),
+    ['   ⎿  Grep(login src/)', '      7 tool uses · 12.4k tokens · 42s']);
+  const done = { mode: 'single', results: [{ agent: 'scout', task: single.task, exitCode: 0, usage: { totalTokens: 34500 },
+    progressSummary: { toolCount: 12, tokens: 34500, durationMs: 62000, recentTools: [{ tool: 'read', args: 'a.ts' }] } }] };
+  const output = { content: [{ type: 'text', text: 'Auth lives in src/auth.ts' }], details: done };
+  assert.deepEqual(show(agent.renderResult(output, { expanded: false }, theme, ctx(single))),
+    ['   ⎿  Done (12 tool uses · 34.5k tokens · 1m 2s)', '      ctrl+o to expand']);
+  const expanded = show(agent.renderResult(output, { expanded: true }, theme, ctx(single)));
+  assert.ok(expanded.includes('      Read(a.ts)'));
+  assert.ok(expanded.some(l => l.includes('Auth lives in src/auth.ts')));
+  const failed = { mode: 'single', results: [{ agent: 'scout', task: 't', exitCode: 1, error: 'model refused' }] };
+  const failedView = agent.renderResult({ content: [], details: failed }, { expanded: false }, theme, ctx(single));
+  assert.match(show(failedView)[0], /⎿  Failed: model refused/);
+  assert.ok(failedView.render(80)[0].includes(theme.fg('error', 'Failed: model refused')));
+
+  const parallel = { tasks: [{ agent: 'scout', task: 'auth' }, { agent: 'planner', task: 'db' }] };
+  assert.deepEqual(show(agent.renderCall(parallel, theme, ctx(parallel, { isPartial: true }))).map(l => l.replace(/^ [● ] /, '')), ['Running 2 agents…']);
+  assert.deepEqual(show(agent.renderCall(parallel, theme, ctx(parallel, { isPartial: false }))), [' ● 2 agents finished']);
+  const lanes = { mode: 'parallel', results: [
+    { agent: 'scout', task: 'auth', progress: { status: 'running', currentTool: 'read', currentToolArgs: 'x.ts', toolCount: 5, tokens: 12000 } },
+    { agent: 'planner', task: 'db', exitCode: 0, progressSummary: { toolCount: 2, tokens: 8000 } }] };
+  assert.deepEqual(show(agent.renderResult({ content: [], details: lanes }, { expanded: false, isPartial: true }, theme, ctx(parallel))), [
+    '   ├─ scout · auth · 5 tool uses · 12k tokens',
+    '   │  ⎿  Read(x.ts)',
+    '   └─ planner · db · 2 tool uses · 8k tokens',
+    '      ⎿  Done']);
+  assert.ok(agent.renderResult({ content: [], details: lanes }, {}, theme, ctx(parallel)).render(12).every(l => visibleWidth(l) <= 12));
+  const background = { mode: 'single', asyncId: 'a1', results: [] };
+  assert.deepEqual(show(agent.renderResult({ content: [], details: background }, {}, theme, ctx(single))),
+    ['   ⎿  Running in the background · /tasks to watch']);
+
+  // Management actions, workflows, errors and other themes keep pi-subagents' renderer.
+  const status = { action: 'status' };
+  assert.deepEqual(show(agent.renderCall(status, theme, ctx(status))), [' native call']);
+  assert.deepEqual(show(agent.renderResult({ content: [] }, {}, theme, ctx(status))), [' native result']);
+  assert.deepEqual(show(agent.renderResult({ content: [], details: failed }, {}, theme, ctx(single, { isError: true }))), [' native result']);
+  assert.equal(show(agent.renderCall(single, { name: 'dark' }, ctx(single)))[0], ' native call');
+  const plain = withSession('dark', () => resolveRenderer('subagent', () => native));
+  assert.equal(plain.renderShell, undefined);
+  assert.equal(stripTerminalSequences(plain.renderCall(single, { name: 'dark' }, ctx(single)).render(40)[0]).trimEnd(), 'native call');
+});
+
+test('submitted prompts start with ❯ unless they open with block syntax', () => {
+  let transform, options;
+  const ui = { theme, getEditorComponent: () => ({}) };
+  const handlers = {};
+  promptMarker({ registerMarkdownTransformer: (fn, opts) => { transform = fn; options = opts; }, on: (event, fn) => { handlers[event] = fn; } });
+  assert.deepEqual(options.messageTypes, ['user']);
+  assert.equal(transform('fix it', {}), 'fix it'); // No session yet
+  handlers.session_start({}, { mode: 'tui', ui });
+  assert.equal(transform('fix the footer\nplease', {}), '❯ fix the footer\nplease');
+  for (const md of ['```ts\nx\n```', '# Title', '- item', '1. step', '> quote', '    code', '| a | b |', '---'])
+    assert.equal(transform(md, {}), md);
+  const card = new UserMessageComponent('fix the footer', getMarkdownTheme(), 1, [transform]); // Pi's runner passes plain functions
+  assert.ok(card.render(40).map(stripTerminalSequences).some(l => l.trim() === '❯ fix the footer'));
+  ui.theme = { name: 'dark' };
+  assert.equal(transform('fix it', {}), 'fix it');
+  handlers.session_shutdown();
 });

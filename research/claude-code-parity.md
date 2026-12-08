@@ -11,7 +11,9 @@
 | Write | 12 lines → 10 numbered lines and a `… +2 lines` hint | Matches that cutoff. Pi retains its own count, gutter and addition palette. |
 | Edit | Inline emphasis for similar pairs only; `Added N lines, removed M lines`, three context lines | Similar pairs get word tints; mostly rewritten pairs get line tints only. The 60% shared-column threshold approximates the observation. Pi keeps `+N −M`-style totals and the context in its supplied diff, with a 16-line collapsed preview. |
 | Exploration / spacing | Consecutive reads/searches can occupy one quiet summary row | Still one card per call, with Pi's outer margin and `●` status dot. Denser Bash results are **not** cross-call grouping. |
-| User prompt | Not covered by these tool fixtures | Live `❯` is editor decoration. Submitted Markdown, pastes and scrollback remain native; see [prompt research](prompt-rendering.md). |
+| Spacing | One blank row between tool calls | Matches: self-framed cards keep only Pi's spacer, instead of a spacer plus the default shell's top and bottom padding (three rows). |
+| Subagents | `Task(…)` heading, `⎿` current tool, `N tool uses · tokens`, `Done (…)`; tree rows for parallel agents | Matches for foreground runs, from pi-subagents' documented progress details. Background runs live in FleetView, whose rows are drawn by pi-subagents. |
+| User prompt | Not covered by these tool fixtures | Live `❯` in the editor gutter; submitted prompts get `❯ ` through Pi's Markdown transformer. Pastes and scrollback remain native; see [prompt research](prompt-rendering.md). |
 
 **How to compare:** `bash tests/check-pi.sh` exercises the installed Pi components offline. It compares Bash rows and the three expanded Read titles directly with the `2.1.312` text blocks, and the Write omission hint with the earlier reference. It strips terminal styling and trailing cell padding and allows the intentional `⏺` → `●` title change; indentation **within** the row is significant. This checks renderer output, not entire terminal screenshots or pixel colors. The separate diff tests check the ANSI tints.
 

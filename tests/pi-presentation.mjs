@@ -6,7 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promise
 import { test } from 'node:test';
 import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, ToolExecutionComponent, UserMessageComponent } from '@earendil-works/pi-coding-agent';
 import { CombinedAutocompleteProvider, Editor, Text, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
-import tools from '../home/.pi/agent/extensions/claude-tools.ts';
+import tools, { testedPi, testedSubagents } from '../home/.pi/agent/extensions/claude-tools.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
 import footer from '../home/.pi/agent/extensions/retro-footer.ts';
 import workingRow from '../home/.pi/agent/extensions/working-row.ts';
@@ -134,10 +134,13 @@ test('expanded Read titles match all three live 2.1.312 ranges but keep Pi file-
 
 test('workflow modes guard tool calls, including nested and overridden tools, and follow the branch', async () => {
   const handlers = {}, entries = [], statuses = new Map();
-  let command, choice, prompt, idle = true;
-  workflow({ on: (n, cb) => { handlers[n] = cb; }, registerCommand: (_, def) => { command = def.handler; },
+  let command, choice, prompt, idle = true, active = ['read', 'bash', 'edit', 'write', 'subagent'];
+  const load = () => workflow({ on: (n, cb) => { handlers[n] = cb; }, registerCommand: (_, def) => { command = def.handler; },
     appendEntry: (customType, data) => entries.push({ type: 'custom', customType, data }),
-    getAllTools: () => [{ name: 'read', sourceInfo: { source: 'builtin' } }, { name: 'find', sourceInfo: { source: 'local' } }] });
+    getActiveTools: () => [...active], setActiveTools: names => { active = [...names]; },
+    getAllTools: () => [{ name: 'read', sourceInfo: { source: 'builtin' } }, { name: 'grep', sourceInfo: { source: 'builtin' } },
+      { name: 'ls', sourceInfo: { source: 'builtin' } }, { name: 'find', sourceInfo: { source: 'local' } }] });
+  load();
   const ctx = { hasUI: true, isIdle: () => idle, sessionManager: { getBranch: () => entries }, ui: {
     setStatus: (k, v) => statuses.set(k, v), notify() {}, select: async (...args) => { prompt = args; return choice; } } };
   const call = toolName => handlers.tool_call({ toolName, input: { command: 'echo hello' }, parentToolCallId: 'parent' }, ctx);
@@ -146,20 +149,39 @@ test('workflow modes guard tool calls, including nested and overridden tools, an
   await command('plan', ctx);
   const k = 'dotfiles-workflow-mode';
   assert.equal(statuses.get(k), 'plan');
+  // Only built-in inspection tools are declared to the model, including ones Pi leaves off by default.
+  assert.deepEqual(active, ['read', 'grep', 'ls']);
   assert.equal(await call('read'), undefined);
   for (const name of ['find', 'edit', 'bash', 'codemode', 'subagent', 'unknown']) assert.equal((await call(name)).block, true);
+  // A reload starts a fresh extension; the entry still knows which tools plan mode replaced.
+  load(); handlers.session_start({}, ctx);
+  assert.equal(statuses.get(k), 'plan'); assert.deepEqual(active, ['read', 'grep', 'ls']);
   idle = false; await command('normal', ctx); idle = true;
   assert.equal((await call('write')).block, true);
+  await command('normal', ctx);
+  assert.deepEqual(active, ['read', 'bash', 'edit', 'write', 'subagent']);
   await command('ask', ctx);
   assert.equal((await call('bash')).block, true); // Cancel/dismiss
   assert.match(prompt[0], /Allow bash once\?.*echo hello/s);
-  assert.deepEqual(prompt[1], ['Deny', 'Allow once']);
+  assert.deepEqual(prompt[1], ['Deny', 'Allow once', 'Allow bash until the mode changes']);
   choice = 'Allow once'; assert.equal(await call('bash'), undefined);
-  choice = 'Deny'; assert.equal((await call('bash')).block, true); // No approval cache
+  choice = 'Deny'; assert.equal((await call('bash')).block, true); // "Once" is not cached
   ctx.hasUI = false; choice = 'Allow once'; assert.equal((await call('bash')).block, true); ctx.hasUI = true;
-  entries.pop(); handlers.session_tree({}, ctx); assert.equal(statuses.get(k), 'plan');
+  choice = 'Allow bash until the mode changes'; assert.equal(await call('bash'), undefined);
+  choice = 'Deny'; assert.equal(await call('bash'), undefined); // Remembered for bash only
+  assert.equal((await call('write')).block, true);
+  ctx.hasUI = false; assert.equal((await call('bash')).block, true); ctx.hasUI = true; // No UI still denies
+  await command('normal', ctx); await command('ask', ctx);
+  assert.equal((await call('bash')).block, true); // A mode change forgets it
+  // Navigating to the plan entry re-enters plan mode; a legacy string entry still parses.
+  entries.splice(0, entries.length, { type: 'custom', customType: k, data: 'plan' });
+  handlers.session_tree({}, ctx); assert.equal(statuses.get(k), 'plan'); assert.deepEqual(active, ['read', 'grep', 'ls']);
   await command('normal', ctx); handlers.session_start({}, ctx);
   assert.equal(statuses.get(k), undefined); assert.equal(await call('write'), undefined);
+  assert.deepEqual(active, ['read', 'bash', 'edit', 'write', 'subagent']);
+  // A session that never used plan mode keeps a deliberately read-only tool set.
+  entries.length = 0; active = ['read', 'grep']; load(); handlers.session_start({}, ctx);
+  assert.deepEqual(active, ['read', 'grep']);
 });
 
 test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', async () => {
@@ -474,15 +496,15 @@ test('submitted prompts start with ❯ unless they open with block syntax', () =
   handlers.session_shutdown();
 });
 
-// claude-tools.ts reads Pi's Edit diff text and Bash details plus pi-subagents' progress
-// details; prompt-marker.ts decorates the editor's first rendered row. None of these is a
-// documented contract. After an upgrade, check those renderers live, then bump the versions.
-const testedPi = '1.8.0', testedSubagents = '0.90.0';
+// The pins live in claude-tools.ts, which also warns in a live session on another Pi version.
 test(`Pi ${testedPi} and pi-subagents ${testedSubagents} are the versions these renderers were checked against`, async () => {
   let dir = dirname(fileURLToPath(import.meta.resolve('@earendil-works/pi-coding-agent')));
   while (!(await readFile(join(dir, 'package.json'), 'utf8').then(t => JSON.parse(t).name === '@earendil-works/pi-coding-agent', () => false))) dir = dirname(dir);
   const { version } = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
   assert.equal(version, testedPi, `Pi is ${version}: re-check claude-tools.ts and prompt-marker.ts in a live session, then update testedPi`);
+  const manifest = await readFile(new URL('../gripsack.toml', import.meta.url), 'utf8');
+  assert.match(manifest, new RegExp(`^pi = \\{ github = "earendil-works/pi", version = "v${testedPi.replaceAll('.', '\\.')}"`, 'm'),
+    'gripsack.toml pins another Pi than testedPi: keep them equal');
   const packages = await readFile(new URL('../configs/pi/packages.txt', import.meta.url), 'utf8');
   assert.match(packages, new RegExp(`^npm:pi-subagents@${testedSubagents.replaceAll('.', '\\.')}$`, 'm'),
     'pi-subagents pin changed: re-check the subagent rows in claude-tools.ts, then update testedSubagents');

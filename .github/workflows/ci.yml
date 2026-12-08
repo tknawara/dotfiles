@@ -40,7 +40,7 @@ jobs:
       - name: Verify the shell, tools and configuration
         run: |
           source "$HOME/.profile"
-          for tool in grip hx rg tmux python3 cadence d2 typst ffmpeg ffprobe yt-dlp socat pi-chrome pi-screenshot; do
+          for tool in grip pi node npm hx rg tmux python3 cadence d2 typst ffmpeg ffprobe yt-dlp socat pi-chrome pi-screenshot; do
             resolved=$(command -v "$tool")
             echo "$tool -> $resolved"
             test "$resolved" = "$HOME/.local/bin/$tool"
@@ -51,6 +51,7 @@ jobs:
           pi --version
           pi list > "$RUNNER_TEMP/pi-packages"
           while IFS= read -r package; do
+            [[ -n $package && $package != '#'* ]] || continue
             grep -Fx "  $package" "$RUNNER_TEMP/pi-packages"
           done < configs/pi/packages.txt
           for file in home/.pi/agent/{extensions/*.ts,themes/*.json}; do

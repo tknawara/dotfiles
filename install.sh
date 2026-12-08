@@ -9,7 +9,7 @@ version=1.0.3
 stage() { printf '\n==> %s\n' "$1"; }
 usage() {
   echo 'Usage: ./install.sh [all|profile|check|plan|agents]'
-  echo 'With no arguments, install the home environment, Codex CLI, Claude Code, Pi and its packages.'
+  echo 'With no arguments, install the home environment (including Pi), Codex CLI, Claude Code and the Pi packages.'
 }
 
 mode=${1:-all}
@@ -53,13 +53,13 @@ install_agents() {
     curl -fsSL --retry 3 https://claude.ai/install.sh -o "$installer"
     bash "$installer"
   fi
-  # The managed Pi launcher can live here even before a new shell picks up PATH.
-  local PATH="$PATH:${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/bin"
-  if ! command -v pi >/dev/null; then
-    stage 'Install Pi'
-    curl -fsSL --retry 3 https://pi.dev/install.sh -o "$installer"
-    sh "$installer"
-  fi
+  # Pi and the npm its packages need come from the Gripsack profile, pinned in gripsack.lock.
+  local cmd
+  for cmd in pi npm; do
+    [[ $(command -v "$cmd") == "$HOME/.local/bin/$cmd" ]] && continue
+    echo "Missing the Gripsack-managed $cmd. Apply the profile first: ./install.sh profile" >&2
+    return 1
+  done
   codex --version
   claude --version
   pi --version
@@ -70,6 +70,7 @@ install_agents() {
   stage 'Restore Pi packages'
   local package
   while IFS= read -r package; do
+    [[ -n $package && $package != '#'* ]] || continue
     pi install "$package"
   done < "$repo/configs/pi/packages.txt"
 }

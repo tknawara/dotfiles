@@ -21,6 +21,10 @@ hunk = "github:modem-dev/hunk@v0.25.0"
 hyperfine = "github:sharkdp/hyperfine@v2.0.0"
 lazygit = "github:jesseduffield/lazygit@v0.67.0"
 nvim = "github:neovim/neovim@v0.12.6"
+# Pi's self-contained release binary. Upgrades are a version bump here plus `grip lock`:
+# `pi update` cannot replace a binary it did not install. Keep it equal to `testedPi`
+# in home/.pi/agent/extensions/claude-tools.ts (tests/pi-presentation.mjs checks both).
+pi = { github = "earendil-works/pi", version = "v1.8.0", asset = "pi-linux-x64.tar.gz", bin = ["pi"] }
 procs = "github:dalance/procs@v0.14.12"
 ripgrep = "github:BurntSushi/ripgrep@16.0.0"
 sd = "github:chmln/sd@v1.1.0"
@@ -47,6 +51,13 @@ glibc = "2.28"
 conda = "ffmpeg"
 with = ["yt-dlp", "socat"]
 bin = ["ffmpeg", "ffprobe", "yt-dlp", "socat"]
+glibc = "2.28"
+
+# Node.js and npm for `pi install npm:...` packages and the Pi renderer tests. Pi 1.8 needs 22.19+.
+[tools.node]
+conda = "nodejs"
+version = "24"
+bin = ["node", "npm", "npx"]
 glibc = "2.28"
 
 [tools.python]

@@ -1,7 +1,12 @@
 // Presentation only. Pi still executes the tools and owns errors, images and expansion.
 import { diff as diffTokens } from "node:util";
-import { getLanguageFromPath, highlightCode, truncateToVisualLines, type BashToolDetails, type EditToolDetails, type ExtensionAPI, type Theme } from "@earendil-works/pi-coding-agent";
+import { getLanguageFromPath, highlightCode, VERSION, truncateToVisualLines, type BashToolDetails, type EditToolDetails, type ExtensionAPI, type Theme } from "@earendil-works/pi-coding-agent";
 import { backgroundAnsi, Box, type Component, Container, parseColor, replaceControlCharacters, sliceByColumn, stripTerminalSequences, Text, TruncatedText, truncateToWidth, visibleWidth, type Color } from "@earendil-works/pi-tui";
+
+// These renderers read Pi's Edit diff text and Bash details and pi-subagents' progress details;
+// prompt-marker.ts decorates the editor's first row. None of this is a documented contract.
+// After an upgrade, check them in a live session, then bump these (tests/pi-presentation.mjs checks them).
+export const testedPi = "1.8.0", testedSubagents = "0.90.0";
 
 const verbs = { bash: "Bash", read: "Read", write: "Write", edit: "Edit" } as const;
 // Claude dark roles without Pi theme tokens (Pi's toolDiffAdded/Removed are foregrounds).
@@ -298,7 +303,12 @@ function agentHeading(args: Record<string, unknown>, details: SubagentDetails | 
 export default function (pi: ExtensionAPI) {
   // The theme that is active when Pi builds a tool card decides its shell; see renderShell below.
   let ui: { theme: Theme } | undefined;
-  pi.on("session_start", (_, ctx) => { ui = ctx.mode === "tui" ? ctx.ui : undefined; });
+  pi.on("session_start", (event, ctx) => {
+    ui = ctx.mode === "tui" ? ctx.ui : undefined;
+    // `pi update` can move past the version these renderers were checked against. Say so once per start.
+    if (ui && event.reason !== "reload" && VERSION !== testedPi) ui.notify(
+      `Pi ${VERSION}: claude-tools and prompt-marker were checked against ${testedPi}. Re-check tool cards, subagent rows and the prompt marker.`, "warning");
+  });
   pi.on("session_shutdown", () => { ui = undefined; });
 
   pi.registerToolRenderer((name, next) => {

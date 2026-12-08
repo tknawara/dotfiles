@@ -57,6 +57,14 @@ The theme in `home/.pi/agent/themes/claude-code.json` maps Claude Code 2.1.337's
 
 After changing the theme or renderers, run `bash tests/check-pi.sh` with the managed Pi install (or set `PI_TEST_MODULES` to its `node_modules` directory). The checks exercise Pi's theme loader and actual terminal components without sending prompts. Deploy with `./install.sh profile`, then `/reload`.
 
+## Browser, screenshots and recordings in Pi
+
+`./install.sh` installs the pinned Pi browser and video packages and applies the Gripsack profile (media tools and capture helpers). Run `/reload` in an existing Pi session. Nothing opens a browser, enables debugging, or captures the screen at login or install time.
+
+- **Browser:** Run `pi-chrome` in a WSL terminal and leave it open. In Pi, run `/browser-setup`, then ask e.g. **“Open my app on localhost:3000 and screenshot it at mobile width.”** This uses your installed **Windows Chrome**, with a separate persistent profile at `%LOCALAPPDATA%\PiChrome`; it can't use your everyday profile's logins. Sign in separately if needed. The helper needs WSL interop and Git for Windows (`git.exe` on PATH). It relays WSL `127.0.0.1:9222` to Chrome's private profile port on Windows loopback using Git's `connect.exe`. This works with WSL2 NAT: no `.wslconfig` edits, firewall rules, or second Chrome install. If setup fails, check `curl --noproxy '*' -fsS http://127.0.0.1:9222/json/version` from WSL while the helper is running. Keep this unauthenticated debugging port local. When finished, **Ctrl+C in the helper terminal and close the Pi Chrome window**.
+- **Screenshot:** For a Windows region, **Win+Shift+S**, then **Alt+V** in Pi. For agent-initiated capture, ask **“Run `pi-screenshot` and read the PNG it prints.”** It captures the entire Windows primary monitor once, not a WSLg surface. The file is private in `$TMPDIR` (default `/tmp`); remove it when done. Prefer the browser's own screenshot tool for just a web page.
+- **Recording:** Ask **“Use `video_overview` on `/path/to/demo.mp4`, then inspect the frames around 0:12.”** `ffmpeg`/`ffprobe` extract frames locally; the frames go to your current image-capable Pi model. `yt-dlp` handles supported public video URLs. No Gemini key or Whisper model is installed. This analyzes recordings; make them with your usual recorder.
+
 ## Drawing with agents
 
 After `./install.sh profile`, ask Pi **`/skill:diagrams draw the request path through this service`**, or ask an agent to draw a figure in plain language. In an already-running Pi, use `/reload` first. The [skill and examples](home/.agents/skills/diagrams/) install under `~/.agents/skills/diagrams/`. No Pi drawing plugin is required: agents can edit the source and invoke the same local CLIs you can.

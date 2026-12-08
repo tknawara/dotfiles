@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# One-shot capture of the Windows primary monitor. Only prints the PNG path.
+set -euo pipefail
+if [[ ${1:-} == --help ]]; then
+  echo 'Usage: pi-screenshot   # save the Windows primary screen to a private temporary PNG'
+  exit
+fi
+(( $# == 0 )) || { echo 'Unexpected arguments (see --help)' >&2; exit 2; }
+command -v powershell.exe >/dev/null || { echo 'pi-screenshot needs Windows PowerShell via WSL interop' >&2; exit 1; }
+png=$(mktemp --suffix=.png -- "${TMPDIR:-/tmp}/pi-screen.XXXXXXXXXX")
+trap 'rm -f -- "$png"' EXIT
+powershell.exe -NoLogo -NoProfile -NonInteractive -Command '
+  $ErrorActionPreference = "Stop"
+  Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+  Add-Type -Namespace Pi -Name Display -MemberDefinition "[DllImport(`"user32.dll`")] public static extern bool SetProcessDPIAware();"
+  [void][Pi.Display]::SetProcessDPIAware()
+  $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $image = New-Object Drawing.Bitmap $r.Width, $r.Height
+  $g = [Drawing.Graphics]::FromImage($image)
+  try {
+    $g.CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size)
+    $image.Save([Console]::OpenStandardOutput(), [Drawing.Imaging.ImageFormat]::Png)
+  } finally { $g.Dispose(); $image.Dispose() }
+' > "$png"
+[[ -s $png ]] || { echo 'No screenshot received from Windows' >&2; exit 1; }
+printf '%s\n' "$png"
+trap - EXIT

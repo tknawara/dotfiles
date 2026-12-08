@@ -42,6 +42,13 @@ with = ["tmux", "htop", "gh", "bash", "jq", "strace"]
 bin = ["hx", "tmux", "htop", "gh", "jq", "strace"]
 glibc = "2.28"
 
+# Pi video analysis and the opt-in WSL -> Windows loopback bridge.
+[tools.media]
+conda = "ffmpeg"
+with = ["yt-dlp", "socat"]
+bin = ["ffmpeg", "ffprobe", "yt-dlp", "socat"]
+glibc = "2.28"
+
 [tools.python]
 conda = "python"
 version = "3.13"

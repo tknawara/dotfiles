@@ -40,7 +40,7 @@ jobs:
       - name: Verify the shell, tools and configuration
         run: |
           source "$HOME/.profile"
-          for tool in grip hx rg tmux python3 cadence d2 typst; do
+          for tool in grip hx rg tmux python3 cadence d2 typst ffmpeg ffprobe yt-dlp socat pi-chrome pi-screenshot; do
             resolved=$(command -v "$tool")
             echo "$tool -> $resolved"
             test "$resolved" = "$HOME/.local/bin/$tool"
@@ -58,6 +58,13 @@ jobs:
           done
           cmp home/.pi/agent/extensions/subagent/config.json "$HOME/.pi/agent/extensions/subagent/config.json"
           bash tests/check-pi.sh
+          # No Windows interop in CI: verify the helpers without opening Chrome or capturing a screen.
+          pi-chrome --help
+          pi-screenshot --help
+          yt-dlp --version
+          socat -V
+          ffmpeg -v error -f lavfi -i color=s=160x90:d=1 -c:v libx264 "$RUNNER_TEMP/clip.mp4"
+          test "$(ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$RUNNER_TEMP/clip.mp4")" = h264
           hx --version
           rg --version
           tmux -V

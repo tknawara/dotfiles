@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Foreground, loopback-only bridge to a dedicated Windows Chrome profile.
+set -euo pipefail
+die() { printf 'pi-chrome: %s\n' "$*" >&2; exit 1; }
+if [[ ${1:-} == --help ]]; then
+  echo 'Usage: pi-chrome   # leave running; use /browser-setup in Pi. Ctrl+C stops the bridge.'
+  exit
+fi
+(( $# == 0 )) || die 'unexpected arguments (see --help)'
+for cmd in wslpath powershell.exe curl.exe jq socat; do
+  command -v "$cmd" >/dev/null || die "missing $cmd (requires WSL interop and the Gripsack profile)"
+done
+# Ask Windows for the actual locations, including per-user Chrome installs.
+mapfile -t dirs < <(powershell.exe -NoProfile -NonInteractive -Command \
+  '$env:LOCALAPPDATA; $env:ProgramFiles; ${env:ProgramFiles(x86)}' | tr -d '\r')
+[[ -n ${dirs[0]:-} ]] || die 'cannot locate the Windows user profile'
+profile="${dirs[0]}\\PiChrome"
+chrome=''
+for dir in "${dirs[@]}"; do
+  [[ -n $dir ]] || continue
+  candidate=$(wslpath -u "$dir")/Google/Chrome/Application/chrome.exe
+  if [[ -x $candidate ]]; then chrome=$candidate; break; fi
+done
+[[ -n $chrome ]] || die 'Google Chrome was not found on Windows'
+git=$(command -v git.exe) || die 'install Git for Windows (provides connect.exe) and enable its PATH in WSL'
+relay_bin=''
+for bin in "$(dirname "$git")"/../{ucrt64,mingw64}/bin; do
+  if [[ -x $bin/connect.exe ]]; then relay_bin=$(realpath "$bin"); break; fi
+done
+[[ -n ${relay_bin:-} ]] || die 'connect.exe not found in Git for Windows'
+
+# Port zero makes Chrome publish its chosen port and browser ID in *this*
+# profile. Do not discover or attach to the user’s everyday Chrome session.
+active=$(wslpath -u "$profile")/DevToolsActivePort
+"$chrome" "--user-data-dir=$profile" --remote-debugging-port=0 --no-first-run --no-default-browser-check about:blank </dev/null >/dev/null 2>&1 &
+for ((i=0; i<50; i++)); do
+  if [[ -r $active ]]; then
+    mapfile -t info < <(tr -d '\r' < "$active")
+    port=${info[0]:-}; path=${info[1]:-}
+    if [[ $port =~ ^[0-9]{1,5}$ && $path == /devtools/browser/* ]] &&
+       curl.exe --noproxy '*' -fsS --max-time 1 "http://127.0.0.1:$port/json/version" 2>/dev/null |
+         jq -e --arg path "$path" '.webSocketDebuggerUrl | endswith($path)' >/dev/null; then break; fi
+  fi
+  sleep .2
+done
+(( i < 50 )) || die 'dedicated Chrome did not publish a live DevTools endpoint'
+# CDP advertises the Host header the WSL client used (127.0.0.1:9222),
+# so both discovery and the subsequent WebSocket traverse the same relay.
+echo 'Pi Chrome: leave this terminal open, then /browser-setup in Pi. Ctrl+C stops the bridge.'
+PATH="$relay_bin:$PATH" exec socat TCP4-LISTEN:9222,bind=127.0.0.1,reuseaddr,fork "EXEC:connect.exe -n 127.0.0.1 $port,pipes"

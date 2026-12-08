@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo=$(dirname -- "$(realpath -- "$0")")
 export PATH="$HOME/.local/bin:$PATH"
-version=1.0.2
+version=1.0.3
 
 stage() { printf '\n==> %s\n' "$1"; }
 usage() {

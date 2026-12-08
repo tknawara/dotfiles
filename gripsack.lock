@@ -118,12 +118,12 @@ bin = { delta = "delta" }
 [[tool]]
 name = "direnv"
 source = "conda:direnv"
-spec = "8ed5338bb456fe59"
+spec = "9bc4f3a3df6e7bfd"
 version = "2.38.2"
 
 [tool.linux-x86_64]
 bin = { direnv = "bin/direnv" }
-glibc = "2.43"
+glibc = "2.28"
 packages = [
   { name = "direnv", version = "2.38.2", build = "hfc2019e_0", url = "https://conda.anaconda.org/conda-forge/linux-64/direnv-2.38.2-hfc2019e_0.conda", sha256 = "cb8ce3fffd61a8e581cc29389777e70056ff6ae8924cb8f06408b5e789432771" },
 ]

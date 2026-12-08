@@ -1,12 +1,12 @@
 // Run through bash tests/check-pi.sh (Node 22.19+; no model calls).
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, ToolExecutionComponent, UserMessageComponent } from '@earendil-works/pi-coding-agent';
 import { CombinedAutocompleteProvider, Editor, Text, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools from '../home/.pi/agent/extensions/claude-tools.ts';
-import syntax from '../home/.pi/agent/extensions/claude-syntax.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
 import footer from '../home/.pi/agent/extensions/retro-footer.ts';
 import workingRow from '../home/.pi/agent/extensions/working-row.ts';
@@ -162,24 +162,31 @@ test('workflow modes guard tool calls, including nested and overridden tools, an
   assert.equal(statuses.get(k), undefined); assert.equal(await call('write'), undefined);
 });
 
-test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', () => {
-  const handlers = {}, statuses = new Map();
-  let view, footerSlot, idle = true, draft = '';
+test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', async () => {
+  const handlers = {}, statuses = new Map(), calls = [];
+  let footerSlot, idle = true, draft = '', release;
   footer({ on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
     getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
-    exec: async () => ({ code: 0, stdout: 'retro' }) });
+    exec: (cmd, args) => { calls.push(args); return new Promise(done => { release = () => done({ code: 0, stdout: 'retro' }); }); } });
   const ctx = { mode: 'tui', cwd: '/repo', isIdle: () => idle, getContextUsage: () => undefined,
-    ui: { getEditorText: () => draft, setWidget: (key, make, opts) => {
-      assert.equal(key, 'retro-status-dock'); assert.equal(opts.placement, 'belowEditor'); view = make();
-    }, setFooter: fn => { footerSlot = fn({ requestRender() {} }, theme, {
+    ui: { getEditorText: () => draft, setFooter: fn => { footerSlot = fn({ requestRender() {} }, theme, {
       onBranchChange: () => () => {}, getExtensionStatuses: () => statuses }); } } };
-  const render = width => view.render(width).map(stripTerminalSequences);
+  const render = width => footerSlot.render(width).map(stripTerminalSequences);
+  const settle = async () => { while (release) { const r = release; release = undefined; r(); await new Promise(setImmediate); } };
   handlers.session_start({}, ctx);
   try {
+    // Pi's own footer slot, rendered by the shared script; refreshes never overlap.
+    assert.equal(calls.length, 1);
+    assert.match(calls[0][0], /\.config\/retro-prompt\/statusline\.sh$/);
+    handlers.tool_execution_end({ toolCallId: 'x' });
+    handlers.turn_end();
+    assert.equal(calls.length, 1);
+    await settle();
+    assert.equal(calls.length, 2); // Both requests coalesced into one follow-up
     statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
     statuses.set('another', 'other status');
-    assert.deepEqual(footerSlot.render(100), []); // No duplicate below FleetView.
     const rows = render(100);
+    assert.equal(rows[0], 'retro');
     assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
     assert.equal(visibleWidth(rows[1]), 100);
     assert.equal(rows[2], 'other status');
@@ -298,47 +305,19 @@ test('theme separates brand, UI accents and secondary output', () => {
   assert.equal(colorToHex(theme.colors.border), '#888888');
 });
 
-test('Claude syntax matches in Markdown, Write and Edit; reload and theme switches are reversible', () => {
-  const handlers = {};
-  const ui = { theme };
-  const start = () => {
-    syntax({ on: (event, cb) => { handlers[event] = cb; } });
-    handlers.session_start({}, { mode: 'tui', ui });
-  };
+test('Pi highlights Markdown, Write and Edit code with the theme\'s Monokai colors', () => {
   const source = 'function greet(name: string) { const n = 42; return "hi"; } // hello';
-  const highlight = (s = source, lang = 'ts') => getMarkdownTheme().highlightCode(s, lang)[0];
-  const native = highlight();
-  try {
-    start();
-    const md = highlight();
-    assert.equal(stripTerminalSequences(md), source);
-    const write = resolveRenderer('write', () => ({ renderCall() {}, renderResult() {} }));
-    const writeLines = write.renderCall({ path: 'a.ts', content: source }, theme,
-      { outputPad: 1, state: {}, keyHint: () => 'expand' }).render(110);
-    const editLines = preview(`+1 ${source}`, false, 110);
-    for (const rendered of [md, writeLines.join('\n'), editLines.join('\n')]) {
-      for (const [token, rgb] of [['function', '102;217;239'], ['const', '102;217;239'],
-        ['return', '249;38;114'], ['name:', '253;151;31'], ['greet', '166;226;46'],
-        ['string', '166;226;46'], ['42', '190;132;255'], ['"hi"', '230;219;116'],
-        ['// hello', '117;113;94'], [' n = ', '248;248;242']]) {
-        assert.ok(rendered.includes(`\x1b[38;2;${rgb}m${token}`), `expected ${token} in ${rgb}`);
-      }
+  const md = getMarkdownTheme().highlightCode(source, 'ts')[0];
+  const write = resolveRenderer('write', () => ({ renderCall() {}, renderResult() {} }));
+  const writeLines = write.renderCall({ path: 'a.ts', content: source }, theme,
+    { outputPad: 1, state: {}, keyHint: () => 'expand' }).render(110);
+  const editLines = preview(`+1 ${source}`, false, 110);
+  for (const rendered of [md, writeLines.join('\n'), editLines.join('\n')]) {
+    for (const [token, rgb] of [['return', '249;38;114'], ['greet', '166;226;46'], ['string', '102;217;239'],
+      ['42', '190;132;255'], ['"hi"', '230;219;116'], ['// hello', '117;113;94']]) {
+      assert.ok(rendered.includes(`\x1b[38;2;${rgb}m${token}`), `expected ${token} in ${rgb}`);
     }
-    assert.ok(highlight('{"key": true}', 'json').includes('\x1b[38;2;166;226;46m"key"'));
-    const escaped = 'const html = \'<span class="hljs-keyword">const</span>&\';';
-    assert.equal(stripTerminalSequences(highlight(escaped)), escaped);
-    assert.ok(highlight(escaped).includes(`\x1b[38;2;230;219;116m${escaped.slice(13, -1)}`));
-    assert.equal(stripTerminalSequences(highlight(source, 'not-a-language')), source);
-    ui.theme = { name: 'dark' };
-    assert.equal(highlight(), native);
-    ui.theme = theme;
-    handlers.session_shutdown();
-    start();
-    assert.equal(highlight(), md);
-  } finally {
-    handlers.session_shutdown();
   }
-  assert.equal(highlight(), native);
 });
 
 test('edits preserve syntax and text, and highlight words independently of the line', () => {
@@ -493,4 +472,18 @@ test('submitted prompts start with ❯ unless they open with block syntax', () =
   ui.theme = { name: 'dark' };
   assert.equal(transform('fix it', {}), 'fix it');
   handlers.session_shutdown();
+});
+
+// claude-tools.ts reads Pi's Edit diff text and Bash details plus pi-subagents' progress
+// details; prompt-marker.ts decorates the editor's first rendered row. None of these is a
+// documented contract. After an upgrade, check those renderers live, then bump the versions.
+const testedPi = '1.8.0', testedSubagents = '0.90.0';
+test(`Pi ${testedPi} and pi-subagents ${testedSubagents} are the versions these renderers were checked against`, async () => {
+  let dir = dirname(fileURLToPath(import.meta.resolve('@earendil-works/pi-coding-agent')));
+  while (!(await readFile(join(dir, 'package.json'), 'utf8').then(t => JSON.parse(t).name === '@earendil-works/pi-coding-agent', () => false))) dir = dirname(dir);
+  const { version } = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
+  assert.equal(version, testedPi, `Pi is ${version}: re-check claude-tools.ts and prompt-marker.ts in a live session, then update testedPi`);
+  const packages = await readFile(new URL('../configs/pi/packages.txt', import.meta.url), 'utf8');
+  assert.match(packages, new RegExp(`^npm:pi-subagents@${testedSubagents.replaceAll('.', '\\.')}$`, 'm'),
+    'pi-subagents pin changed: re-check the subagent rows in claude-tools.ts, then update testedSubagents');
 });

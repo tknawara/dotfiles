@@ -58,6 +58,7 @@ glibc = "2.28"
 [tools.direnv]
 conda = "direnv"
 bin = ["direnv"]
+glibc = "2.28"
 
 # Clipboard reads for strop (`"+p`, `Ctrl-R +`): xclip reaches the Windows
 # clipboard through WSLg's X server. Writes go out as OSC 52.

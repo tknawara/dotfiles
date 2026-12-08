@@ -45,7 +45,7 @@ jobs:
             echo "$tool -> $resolved"
             test "$resolved" = "$HOME/.local/bin/$tool"
           done
-          test "$(grip --version)" = 'grip 1.0.2'
+          test "$(grip --version)" = 'grip 1.0.3'
           codex --version
           claude --version
           pi --version

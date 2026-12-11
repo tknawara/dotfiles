@@ -6,7 +6,7 @@ import { backgroundAnsi, Box, type Component, Container, parseColor, replaceCont
 // These renderers read Pi's Edit diff text and Bash details and pi-subagents' progress details;
 // prompt-marker.ts decorates the editor's first row. None of this is a documented contract.
 // After an upgrade, check them in a live session, then bump these (tests/pi-presentation.mjs checks them).
-export const testedPi = "1.8.0", testedSubagents = "0.90.0";
+export const testedPi = "1.9.1", testedSubagents = "0.90.0";
 
 const verbs = { bash: "Bash", read: "Read", write: "Write", edit: "Edit" } as const;
 // Claude dark roles without Pi theme tokens (Pi's toolDiffAdded/Removed are foregrounds).

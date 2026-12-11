@@ -24,7 +24,7 @@ nvim = "github:neovim/neovim@v0.12.6"
 # Pi's self-contained release binary. Upgrades are a version bump here plus `grip lock`:
 # `pi update` cannot replace a binary it did not install. Keep it equal to `testedPi`
 # in home/.pi/agent/extensions/claude-tools.ts (tests/pi-presentation.mjs checks both).
-pi = { github = "earendil-works/pi", version = "v1.8.0", asset = "pi-linux-x64.tar.gz", bin = ["pi"] }
+pi = { github = "earendil-works/pi", version = "v1.9.1", asset = "pi-linux-x64.tar.gz", bin = ["pi"] }
 procs = "github:dalance/procs@v0.14.12"
 ripgrep = "github:BurntSushi/ripgrep@16.0.0"
 sd = "github:chmln/sd@v1.1.0"

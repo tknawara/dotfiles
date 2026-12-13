@@ -3,15 +3,15 @@ version = 1
 
 [[tool]]
 name = "atuin"
-source = "github:atuinsh/atuin@v18.25.1"
-spec = "aa2f0995ba3eedb1"
-version = "v18.25.1"
+source = "github:atuinsh/atuin@v18.28.0"
+spec = "38dfcdbf40ff4332"
+version = "v18.28.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "f2bc97588d5aa91f49b992298544e13776df044cb4baf606875c7cc8444e9e00"
-tree = "f3fd16c180f9ddf66bce4e64fc2263a6c4aadea9c3f3b394e04ca9c8e3d85a19"
+url = "https://github.com/atuinsh/atuin/releases/download/v18.28.0/atuin-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "f497f5c9af88c45f2015683330d292939ede572283f86b11bf97102d221e0119"
+tree = "58899350c2d4ec637edcdca183c43ca4d8c783c5b7b1d0287c47af7c99806bd0"
 strip = 1
 bin = { atuin = "atuin" }
 
@@ -75,10 +75,10 @@ packages = [
   { name = "htop", version = "3.5.3", build = "h3cf9a74_0", url = "https://conda.anaconda.org/conda-forge/linux-64/htop-3.5.3-h3cf9a74_0.conda", sha256 = "ec719d96f18659afd93b24cc6799e206c3058d4680220d87238ed24ac1ef4ca9" },
   { name = "jq", version = "1.8.2", build = "h280c20c_1", url = "https://conda.anaconda.org/conda-forge/linux-64/jq-1.8.2-h280c20c_1.conda", sha256 = "f14c52155ba14ccb41fdd6f71d74b21153c35e131185434da7334cf25b3eef46" },
   { name = "libevent", version = "2.1.13", build = "h5348a74_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libevent-2.1.13-h5348a74_0.conda", sha256 = "57ed3320311043c9bc829825fa6e30db3e17307acdd8f5b7bbc917bb36247bf4" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
   { name = "libnl", version = "3.11.0", build = "hb03c661_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libnl-3.11.0-hb03c661_1.conda", sha256 = "d0f2fd77aad83641c11bc3686bac677e99869f1d62b99e5064c9d99af8bfde6a" },
-  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda", sha256 = "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745" },
+  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda", sha256 = "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399" },
   { name = "ncurses", version = "6.6", build = "hdb14827_1", url = "https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda", sha256 = "5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3" },
   { name = "oniguruma", version = "6.9.10", build = "hebe6cf0_1", url = "https://conda.anaconda.org/conda-forge/linux-64/oniguruma-6.9.10-hebe6cf0_1.conda", sha256 = "098de630b10d3276d52b075360fa8492574ac3f60ff098a8f32cc1738274f1dd" },
   { name = "openssl", version = "3.6.5", build = "h781a0a9_0", url = "https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda", sha256 = "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c" },
@@ -89,15 +89,15 @@ packages = [
 
 [[tool]]
 name = "d2"
-source = "github:terrastruct/d2@v0.10.1"
-spec = "358a4749b49d9dec"
-version = "v0.10.1"
+source = "github:terrastruct/d2@v0.11.0"
+spec = "fb2b0975375e9d4b"
+version = "v0.11.0"
 inferred = ["strip", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/terrastruct/d2/releases/download/v0.10.1/d2-v0.10.1-linux-amd64.tar.gz"
-sha256 = "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403"
-tree = "dbf6e4274db85e1a380d08e0312c0c5c435df752f5216b900e2f8f6fa8ce7fbf"
+url = "https://github.com/terrastruct/d2/releases/download/v0.11.0/d2-v0.11.0-linux-amd64.tar.gz"
+sha256 = "ea30b3d25ff70632f54f57d53970c8e782d50ae5448f3328897feea1fc280460"
+tree = "0d729ca9c1b9983a0ffe9bae3eb404d2617ec1e68f4ca997dfc31d6cb6bb4a24"
 strip = 1
 bin = { d2 = "bin/d2" }
 
@@ -158,15 +158,15 @@ bin = { eza = "eza" }
 
 [[tool]]
 name = "fastfetch"
-source = "github:fastfetch-cli/fastfetch@2.71.0"
-spec = "5b4e190ad6237609"
-version = "2.71.0"
+source = "github:fastfetch-cli/fastfetch@2.72.0"
+spec = "ffe377e220c49303"
+version = "2.72.0"
 inferred = ["asset", "strip", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.71.0/fastfetch-linux-amd64.tar.gz"
-sha256 = "abf5c99a3702cce8d3c7fa2cccd3ac205076ae0f2e45bced24a42a68821702d6"
-tree = "78ee046e8af395564e1a47af4db6a4c6951595155c4ece159e5117a84835fa37"
+url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-amd64.tar.gz"
+sha256 = "bb18afe171c65e12fed88ee0f5e5b26031412d6b9c21d6d65d6ebee15ef8e083"
+tree = "52a9bb0196a33ae816d6aa28ea963c44496173955d9bdba8808d9eae5f25a609"
 strip = 1
 bin = { fastfetch = "usr/bin/fastfetch" }
 glibc = "2.34"
@@ -286,15 +286,15 @@ bin = { hyperfine = "hyperfine" }
 
 [[tool]]
 name = "lazygit"
-source = "github:jesseduffield/lazygit@v0.67.0"
-spec = "ce80ad168a3cd19b"
-version = "v0.67.0"
+source = "github:jesseduffield/lazygit@v0.68.0"
+spec = "f26d6aa453f2902d"
+version = "v0.68.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz"
-sha256 = "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87"
-tree = "fe7caf95d8ac0961d0db9cff0205f1baa1be3f5a984469d2e6f1e877a5432ea0"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz"
+sha256 = "a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4"
+tree = "a7e1d5335d55f1385e01692401be75ba03243bfadde0b78f1bf75ea01a05b8d2"
 strip = 0
 bin = { lazygit = "lazygit" }
 
@@ -336,7 +336,7 @@ packages = [
   { name = "lcms2", version = "2.20", build = "h9073bf1_0", url = "https://conda.anaconda.org/conda-forge/linux-64/lcms2-2.20-h9073bf1_0.conda", sha256 = "f19bd0697093c5ba8b459f02dd3d21c5d953dc49db185fdf7a159153f7e3b7fd" },
   { name = "ld_impl_linux-64", version = "2.46.1", build = "bootstrap_ha15bf96_3", url = "https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda", sha256 = "c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7" },
   { name = "lerc", version = "4.3.0", build = "he78707d_0", url = "https://conda.anaconda.org/conda-forge/linux-64/lerc-4.3.0-he78707d_0.conda", sha256 = "467aa52e9ba7a438f17944909e1904399eab863778ab501cf271e30cfa4bc6f3" },
-  { name = "level-zero", version = "1.36.0", build = "h7148c6a_0", url = "https://conda.anaconda.org/conda-forge/linux-64/level-zero-1.36.0-h7148c6a_0.conda", sha256 = "054b8626a9e41edf61e228a37fcb3ff0f6e7a498da52d6e8a6709cec2c0d1e01" },
+  { name = "level-zero", version = "1.37.0", build = "h7148c6a_0", url = "https://conda.anaconda.org/conda-forge/linux-64/level-zero-1.37.0-h7148c6a_0.conda", sha256 = "d4681d6a263f6901443b1ee184fb1419688000805ca8da355cb30670292aa885" },
   { name = "libabseil", version = "20260817.0", build = "cxx17_hbb87c76_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda", sha256 = "478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9" },
   { name = "libass", version = "0.17.5", build = "h3b6f6bf_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libass-0.17.5-h3b6f6bf_1.conda", sha256 = "9de9aaf5e70265937a026d5f172c468ec4683e25bc0b2ddc641569b8d4a7f535" },
   { name = "libbrotlicommon", version = "1.2.1", build = "h39a168f_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda", sha256 = "c8e66e6987a9c604e4677cb044331039296b4824b0bab566d3ad0b6932eb613e" },
@@ -348,18 +348,18 @@ packages = [
   { name = "libdovi", version = "3.4.0", build = "h39d0f39_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libdovi-3.4.0-h39d0f39_1.conda", sha256 = "2b662358b456aab29e0c4b0e2b476d559fbc4639665cd32ebea66cc3f796fbd2" },
   { name = "libdrm", version = "2.4.134", build = "h7cc23a3_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libdrm-2.4.134-h7cc23a3_0.conda", sha256 = "670145ee5beb3babe4cf9870bd41a228542cc8df78a08c3c08f29cae8b6e57df" },
   { name = "libedit", version = "3.1.20260512", build = "pl5321h373387f_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libedit-3.1.20260512-pl5321h373387f_0.conda", sha256 = "45301f14f4eb66da57cfaf2d265f3eeee73f8b07e99614ee3afc5b26eea91126" },
-  { name = "libegl", version = "1.7.0", build = "ha4b6fd6_5", url = "https://conda.anaconda.org/conda-forge/linux-64/libegl-1.7.0-ha4b6fd6_5.conda", sha256 = "13d3fde9c1dcf254968cc70652222a43f25d04e69555ccf855553110e753288e" },
+  { name = "libegl", version = "1.7.1", build = "ha4b6fd6_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libegl-1.7.1-ha4b6fd6_0.conda", sha256 = "909d6507af4ed6740b9d8add26d7e22074b2ff2685d326b68940b5f3d65ec9c1" },
   { name = "libexpat", version = "2.11.0", build = "hd2095e1_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda", sha256 = "f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600" },
   { name = "libffi", version = "3.7.0", build = "h81df57d_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda", sha256 = "c8c7583ef063bc3c430f1d48298e5ad24f796a35c22ed5b14183325825a61106" },
   { name = "libflac", version = "1.5.0", build = "h83007cd_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libflac-1.5.0-h83007cd_2.conda", sha256 = "b89e88afd85b90c75d970eff5a7a7a2521ae72bec59ca10e8b590735bc985103" },
   { name = "libfreetype", version = "2.15.0", build = "ha770c72_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libfreetype-2.15.0-ha770c72_0.conda", sha256 = "e57e404fda60d34374eb7c7bce217af9d42c54c4cccfc7b37efceffa15bb8794" },
   { name = "libfreetype6", version = "2.15.0", build = "h5e6c136_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libfreetype6-2.15.0-h5e6c136_0.conda", sha256 = "62c78e23a7493fb6552906b6fed459817a1185f54e98b461db061f1cfef918a5" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgl", version = "1.7.0", build = "ha4b6fd6_5", url = "https://conda.anaconda.org/conda-forge/linux-64/libgl-1.7.0-ha4b6fd6_5.conda", sha256 = "7b2e7e31e8a4f5a01c45ecadcd8aa68c8f733b035240bc7ba9881835ef4bf7b4" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgl", version = "1.7.1", build = "ha4b6fd6_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libgl-1.7.1-ha4b6fd6_0.conda", sha256 = "f99e802130f9abffe8bfd0d49a8a6aca4229facfb0ffab4778eb8a46678a814f" },
   { name = "libglib", version = "2.90.2", build = "hb382ddc_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libglib-2.90.2-hb382ddc_0.conda", sha256 = "49b89a4bfc35cc2bdf2cdc227e1a7e5caf77be7da444b52459511174d0e2dc96" },
-  { name = "libglvnd", version = "1.7.0", build = "ha4b6fd6_5", url = "https://conda.anaconda.org/conda-forge/linux-64/libglvnd-1.7.0-ha4b6fd6_5.conda", sha256 = "6eb77601a44b78c4631d886d54ef54f321c2bdc69fdefc4065a1e0491f030c76" },
-  { name = "libglx", version = "1.7.0", build = "ha4b6fd6_5", url = "https://conda.anaconda.org/conda-forge/linux-64/libglx-1.7.0-ha4b6fd6_5.conda", sha256 = "d1f0d51aea6bcc5d915969cbed32e72a8ed6a95931b87357ef8d0866573688c4" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
+  { name = "libglvnd", version = "1.7.1", build = "ha4b6fd6_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libglvnd-1.7.1-ha4b6fd6_0.conda", sha256 = "e31c2436dd5bae4f8f4f0d7ec49915f7da258086f6e021ffca655a34fe03aa8e" },
+  { name = "libglx", version = "1.7.1", build = "ha4b6fd6_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libglx-1.7.1-ha4b6fd6_0.conda", sha256 = "158da6ed76473cc3e54135f8b1cc3bf4720b793c38f70ea7ae06c5a1477eeb7a" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
   { name = "libharfbuzz", version = "15.2.0", build = "h3ca84f1_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libharfbuzz-15.2.0-h3ca84f1_1.conda", sha256 = "ae3336338cfacc44c7d4500dfeda2c2b71ca90fc4eda144952c05052d7115d16" },
   { name = "libharfbuzz-devel", version = "15.2.0", build = "h3ca84f1_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libharfbuzz-devel-15.2.0-h3ca84f1_1.conda", sha256 = "13c28eb083382a3f29183798b9c79281a809ae6cc36ae5356e2fdb77c8ac3d78" },
   { name = "libhwloc", version = "2.15.0", build = "default_hd7c4d0c_1001", url = "https://conda.anaconda.org/conda-forge/linux-64/libhwloc-2.15.0-default_hd7c4d0c_1001.conda", sha256 = "a140f8b94caad6ea27e9deba66a74ae2566976591db8a867677c652add6ee5a0" },
@@ -385,8 +385,8 @@ packages = [
   { name = "libopenvino-tensorflow-frontend", version = "2026.5.0", build = "hf340240_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-frontend-2026.5.0-hf340240_2.conda", sha256 = "a14d6644328550f134fcef1cb631349b0315c97d53d50e0e9de0e6dd09cf2357" },
   { name = "libopenvino-tensorflow-lite-frontend", version = "2026.5.0", build = "h90c3318_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-lite-frontend-2026.5.0-h90c3318_2.conda", sha256 = "5e5036d7ba55a359dc71f4e6de04f993064affd85c5fce50e305a77b65ffb03c" },
   { name = "libopus", version = "1.6.1", build = "hebe6cf0_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libopus-1.6.1-hebe6cf0_1.conda", sha256 = "82873b6c8478e19ab7aef0828ad3619b6633ad185a90a52f39dcb2c30c0c075e" },
-  { name = "libpango", version = "1.58.3", build = "hce4e988_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libpango-1.58.3-hce4e988_0.conda", sha256 = "f2bbc0c37bfb954efe257b5c6cf6a6e1113a584f2990c25aec57c147401eca6f" },
-  { name = "libpango-devel", version = "1.58.3", build = "h5a1c02d_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libpango-devel-1.58.3-h5a1c02d_0.conda", sha256 = "7f620a14af6c3c3364512783af408c148e3a20adf4b7d739ae8ab2a8f308c446" },
+  { name = "libpango", version = "1.58.3", build = "hce4e988_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libpango-1.58.3-hce4e988_1.conda", sha256 = "d2bc133c856c04e54dcee14ee19de56f0df371b1aa24d7f3bf31c07443a90eb1" },
+  { name = "libpango-devel", version = "1.58.3", build = "h0fe65e7_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libpango-devel-1.58.3-h0fe65e7_1.conda", sha256 = "358d9ac08152bebb437a61ffb7a5639c59c619131eeb3c20e99b1b4951c24237" },
   { name = "libpciaccess", version = "0.19", build = "hb03c661_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libpciaccess-0.19-hb03c661_1.conda", sha256 = "addc80c69d362a9e6c40305c493139a8e9ee504b2f45a6687dbdaa9da3c6183c" },
   { name = "libplacebo", version = "7.387.0", build = "h4ee6210_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libplacebo-7.387.0-h4ee6210_1.conda", sha256 = "8e1dcc1ed06831a6a4147cd901dc3e6c3f41bf8d05123bc0d3f6d80aa0872464" },
   { name = "libpng", version = "1.6.59", build = "h922cc85_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libpng-1.6.59-h922cc85_0.conda", sha256 = "c7381be8ef713501f6cd2f5ad473e401f2edeaec3c46788296b8dbf0de165e15" },
@@ -394,7 +394,7 @@ packages = [
   { name = "librsvg", version = "2.62.4", build = "ha427ee3_0", url = "https://conda.anaconda.org/conda-forge/linux-64/librsvg-2.62.4-ha427ee3_0.conda", sha256 = "b8036adad17ceddcef416790131492fd236d34c64a0b2754934903087fa84279" },
   { name = "libsndfile", version = "1.2.2", build = "ha73b389_4", url = "https://conda.anaconda.org/conda-forge/linux-64/libsndfile-1.2.2-ha73b389_4.conda", sha256 = "407eb93375c21389db074a264669e85724b179e4e27fc7c777cfc08377485f40" },
   { name = "libsqlite", version = "3.55.0", build = "hf739112_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda", sha256 = "0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de" },
-  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda", sha256 = "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745" },
+  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda", sha256 = "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399" },
   { name = "libsystemd0", version = "262.2", build = "h26e0ef7_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libsystemd0-262.2-h26e0ef7_2.conda", sha256 = "224e65feded17aeedbb354c089b838151c6c77c5a6dfc539853d92fa9cdff8a1" },
   { name = "libtiff", version = "4.7.2", build = "h57b6509_4", url = "https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.2-h57b6509_4.conda", sha256 = "8f75380893a07377126dd6577e9623036971b5876200a8e7ffb431cbb3966667" },
   { name = "libudev1", version = "262.2", build = "h26e0ef7_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libudev1-262.2-h26e0ef7_2.conda", sha256 = "51c67099da7e0845b30b172c786f1f0ed8694f2998c3a0e06aaced3d4947aea7" },
@@ -419,13 +419,13 @@ packages = [
   { name = "opencl-headers", version = "2025.06.13", build = "hcee39b2_1", url = "https://conda.anaconda.org/conda-forge/noarch/opencl-headers-2025.06.13-hcee39b2_1.conda", sha256 = "a07d9a370e30456ab09d2087cbb6d0b73fd5a8c3f01cca3db601d28577a7221b" },
   { name = "openh264", version = "2.7.0", build = "h8c49934_0", url = "https://conda.anaconda.org/conda-forge/linux-64/openh264-2.7.0-h8c49934_0.conda", sha256 = "eeb42dbb9c27853383a0e198b5c660eddf98e4eef494a23355398577a3549875" },
   { name = "openssl", version = "3.6.5", build = "h781a0a9_0", url = "https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda", sha256 = "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c" },
-  { name = "pango", version = "1.58.3", build = "hf991338_0", url = "https://conda.anaconda.org/conda-forge/linux-64/pango-1.58.3-hf991338_0.conda", sha256 = "8814136c9872d06f0a02ac31cb9f7aac94449cd052c36fdc372461ddc435e36b" },
+  { name = "pango", version = "1.58.3", build = "h486456e_1", url = "https://conda.anaconda.org/conda-forge/linux-64/pango-1.58.3-h486456e_1.conda", sha256 = "37a00306dd72122c69f0eb467c63e51c16a3797fbdb592db50f401567fdadc87" },
   { name = "pcre2", version = "10.49", build = "h8b3dc9c_0", url = "https://conda.anaconda.org/conda-forge/linux-64/pcre2-10.49-h8b3dc9c_0.conda", sha256 = "63784a2dd0231cf8944b31a781b4ebab48954a94cd455d13585874370e46b658" },
   { name = "pixman", version = "0.46.4", build = "h54a6638_3", url = "https://conda.anaconda.org/conda-forge/linux-64/pixman-0.46.4-h54a6638_3.conda", sha256 = "829d8288764282de5a9f7b9169acb75cc7dc0b6c3fe2535cfe87dea3436bbc5d" },
   { name = "pthread-stubs", version = "0.4", build = "h7cc23a3_1004", url = "https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda", sha256 = "4a44fd00ea73b79ca2c89b0727b9ccf61c506ead71e67a9abfa4c590042b5a4a" },
   { name = "pugixml", version = "1.15", build = "h3f63f65_0", url = "https://conda.anaconda.org/conda-forge/linux-64/pugixml-1.15-h3f63f65_0.conda", sha256 = "23c98a5000356e173568dc5c5770b53393879f946f3ace716bbdefac2a8b23d2" },
-  { name = "pulseaudio-client", version = "17.0", build = "hb10c1b2_4", url = "https://conda.anaconda.org/conda-forge/linux-64/pulseaudio-client-17.0-hb10c1b2_4.conda", sha256 = "a044cfac9027a058bd6e59b6a514a6f08d735c85156bd30d577a5fd07f87581f" },
-  { name = "python", version = "3.15.2", build = "hbb36913_103_cp315", url = "https://conda.anaconda.org/conda-forge/linux-64/python-3.15.2-hbb36913_103_cp315.conda", sha256 = "b3147bbcfb402d2973bb992c1c7537e1c3dd57ed13095c664fbb2314292610dc" },
+  { name = "pulseaudio-client", version = "17.0", build = "hb10c1b2_5", url = "https://conda.anaconda.org/conda-forge/linux-64/pulseaudio-client-17.0-hb10c1b2_5.conda", sha256 = "d31557b2c7b877ad9a93e900d2d38bc2b893453044d984e8cb1842be5fafa015" },
+  { name = "python", version = "3.15.3", build = "hbb36913_100_cp315", url = "https://conda.anaconda.org/conda-forge/linux-64/python-3.15.3-hbb36913_100_cp315.conda", sha256 = "56dd704093210cbc25ef7a23826f2b767d125e48fe869c1a241e9f22c7ebe0bd" },
   { name = "python_abi", version = "3.15", build = "9_cp315", url = "https://conda.anaconda.org/conda-forge/noarch/python_abi-3.15-9_cp315.conda", sha256 = "976c4a6db967a62385aa633daaab19a929f986b979a7ad836b8b70e15ca7aefd" },
   { name = "readline", version = "8.3", build = "h45f7bd0_2", url = "https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda", sha256 = "ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb" },
   { name = "sdl2", version = "2.32.56", build = "hee9eb32_1", url = "https://conda.anaconda.org/conda-forge/linux-64/sdl2-2.32.56-hee9eb32_1.conda", sha256 = "2d4486899f0f099a4ed061d1502895fe65006812e64b896a95a425bad7d83088" },
@@ -477,11 +477,11 @@ packages = [
   { name = "ca-certificates", version = "2026.11.20", build = "hbd8a1cb_0", url = "https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda", sha256 = "8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1" },
   { name = "icu", version = "79.1", build = "py314hb486520_0", url = "https://conda.anaconda.org/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda", sha256 = "9a339bedff62e63bb949383edc656956abef1f23663c879f7fcb66a004a18ef9" },
   { name = "libev", version = "4.33", build = "h280c20c_3", url = "https://conda.anaconda.org/conda-forge/linux-64/libev-4.33-h280c20c_3.conda", sha256 = "e4418f68d01a6307c4431b585c71b584f40189877364e542ee87deb777f5e85b" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
   { name = "libnghttp2", version = "1.71.0", build = "hc5e5977_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libnghttp2-1.71.0-hc5e5977_1.conda", sha256 = "cbb356cce0fad6599de5aca00f1830c0a695e905c32ee6ae5c76af0df0eee152" },
   { name = "libsqlite", version = "3.55.0", build = "hf739112_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda", sha256 = "0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de" },
-  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda", sha256 = "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745" },
+  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda", sha256 = "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399" },
   { name = "libuv", version = "1.52.1", build = "h280c20c_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda", sha256 = "67761d0206f84140047a367eaf9befe03a7e157a29ee25aee0047b40801cc6b6" },
   { name = "libzlib", version = "1.3.2", build = "hc0fcb76_4", url = "https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda", sha256 = "0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3" },
   { name = "nodejs", version = "24.22.3", build = "h01fb393_2", url = "https://conda.anaconda.org/conda-forge/linux-64/nodejs-24.22.3-h01fb393_2.conda", sha256 = "bc65d296976c7035a1e6cab21062f037504fb2b2d6723a30c4a2bf13d2c22423" },
@@ -491,15 +491,15 @@ packages = [
 
 [[tool]]
 name = "nvim"
-source = "github:neovim/neovim@v0.12.6"
-spec = "2ae687b0e9700bc1"
-version = "v0.12.6"
+source = "github:neovim/neovim@v0.13.0"
+spec = "eb0c324a2f116f29"
+version = "v0.13.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz"
-sha256 = "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87"
-tree = "7c02652226c170a7e3dd476d9883b92ead7a0295c8c250db5fc5252e502df67b"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz"
+sha256 = "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0"
+tree = "b233cee4548d28c0e7c44ce6bd045d29cb50010bc70184bc332493f806969b45"
 strip = 1
 bin = { nvim = "bin/nvim" }
 glibc = "2.34"
@@ -507,15 +507,15 @@ host_libraries = ["libgcc_s.so.1"]
 
 [[tool]]
 name = "pi"
-source = "github:earendil-works/pi@v1.9.1"
-spec = "50355413f059fa33"
-version = "v1.9.1"
+source = "github:earendil-works/pi@v1.10.0"
+spec = "11e6441c882ffe38"
+version = "v1.10.0"
 inferred = ["strip", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/earendil-works/pi/releases/download/v1.9.1/pi-linux-x64.tar.gz"
-sha256 = "14ec898a01f6d0b7ab5a7ce4f91727a34f643ad4061bf1da33bdf3b9a0b242a0"
-tree = "1b82237e15ad26ec716c6f18764a4da630d7c9ee04dece55a41371ad754c45be"
+url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz"
+sha256 = "9d3ab63c88f9974b74526b206592f50b2ef6e5858a5016d174a0234b28a6bd82"
+tree = "73c1245577c106d2a06fa1538a9c1202359b50f776f88a7c3161a6865c345f8c"
 strip = 1
 bin = { pi = "pi" }
 glibc = "2.17"
@@ -577,17 +577,17 @@ packages = [
   { name = "libcblas", version = "3.11.0", build = "12_h0358290_openblas", url = "https://conda.anaconda.org/conda-forge/linux-64/libcblas-3.11.0-12_h0358290_openblas.conda", sha256 = "8ea7d98b71e1200e2e4141c1813d6950e6acc917d220bbf54058390d252460f8" },
   { name = "libexpat", version = "2.11.0", build = "hd2095e1_0", url = "https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda", sha256 = "f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600" },
   { name = "libffi", version = "3.7.0", build = "h81df57d_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda", sha256 = "c8c7583ef063bc3c430f1d48298e5ad24f796a35c22ed5b14183325825a61106" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgfortran", version = "16.2.0", build = "h69a702a_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda", sha256 = "9682ae4dd11487e10b904b3cb3ab6379cad25233d45fdfdf90d54349df244494" },
-  { name = "libgfortran5", version = "16.2.0", build = "h6b99dfc_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda", sha256 = "04dbab12c925b92977bb835dd2f5eda413607afa79f95a554e5a04b07a380322" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgfortran", version = "16.2.0", build = "h69a702a_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_8.conda", sha256 = "9c0ced9f3957d7ca8da2990e8245ec3ef2284f52e8ee8390736f0a5a838c4617" },
+  { name = "libgfortran5", version = "16.2.0", build = "h6b99dfc_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_8.conda", sha256 = "e9a8cc72a0e8db37333c02db10a883b050d92e02b008b2902c1dcca2276048c1" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
   { name = "liblapack", version = "3.11.0", build = "12_h47877c9_openblas", url = "https://conda.anaconda.org/conda-forge/linux-64/liblapack-3.11.0-12_h47877c9_openblas.conda", sha256 = "f048e68a22fbdd927b8a7e007c3da19c6f1d2c08a9e4f6065af68f463c369f19" },
   { name = "liblzma", version = "5.8.5", build = "h7cc23a3_0", url = "https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda", sha256 = "1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb" },
   { name = "libmpdec", version = "4.0.0", build = "hb03c661_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libmpdec-4.0.0-hb03c661_2.conda", sha256 = "46820b4a835e175940ae20bec00fdddaff804cda27a1408ab1b95e77a2196437" },
   { name = "libopenblas", version = "0.3.34", build = "pthreads_hf13c14d_2", url = "https://conda.anaconda.org/conda-forge/linux-64/libopenblas-0.3.34-pthreads_hf13c14d_2.conda", sha256 = "69a722751e14eab2eb3bfdcb9acb1187afbd962b0c49b48d829341e0f6787f60" },
   { name = "libpython", version = "3.13.18", build = "hd51c5da_101_cp313", url = "https://conda.anaconda.org/conda-forge/linux-64/libpython-3.13.18-hd51c5da_101_cp313.conda", sha256 = "80fc8a30a3cf3714b5457d99a632055cd8bbf4104d71dfd0f35fbf59b50db97f" },
   { name = "libsqlite", version = "3.55.0", build = "h0737f62_100", url = "https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda", sha256 = "bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23" },
-  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda", sha256 = "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745" },
+  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda", sha256 = "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399" },
   { name = "libuuid", version = "2.42.4", build = "hcfc3c73_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda", sha256 = "0e2e8f2daa9306e67f046e31092d637431d8cf0a26c407ab22401d108c2d4631" },
   { name = "libzlib", version = "1.3.2", build = "hc0fcb76_4", url = "https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda", sha256 = "0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3" },
   { name = "markdown-it-py", version = "4.3.0", build = "pyhd8ed1ab_0", url = "https://conda.anaconda.org/conda-forge/noarch/markdown-it-py-4.3.0-pyhd8ed1ab_0.conda", sha256 = "4ccea503ad204bba76b8911fce9245488456bf31249fc6e3d95c072602dc1143" },
@@ -627,7 +627,7 @@ packages = [
   { name = "scipy", version = "1.18.1", build = "py313hb5f73ae_5", url = "https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py313hb5f73ae_5.conda", sha256 = "31276d991e52f17ffdc1b6b309b192391c390d67ec4a29d621acb84fd0fdfbcf" },
   { name = "shellingham", version = "1.5.4", build = "pyhd8ed1ab_2", url = "https://conda.anaconda.org/conda-forge/noarch/shellingham-1.5.4-pyhd8ed1ab_2.conda", sha256 = "1d6534df8e7924d9087bd388fbac5bd868c5bf8971c36885f9f016da0657d22b" },
   { name = "sniffio", version = "1.3.1", build = "pyhd8ed1ab_2", url = "https://conda.anaconda.org/conda-forge/noarch/sniffio-1.3.1-pyhd8ed1ab_2.conda", sha256 = "dce518f45e24cd03f401cb0616917773159a210c19d601c5f2d4e0e5879d30ad" },
-  { name = "soupsieve", version = "4.1.4", build = "pyhd8ed1ab_0", url = "https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.4-pyhd8ed1ab_0.conda", sha256 = "126a18d23e6b804a2c2d38345fc25136c2228009077eaeb997564e68ef98bc09" },
+  { name = "soupsieve", version = "4.1.5", build = "pyhd8ed1ab_0", url = "https://conda.anaconda.org/conda-forge/noarch/soupsieve-4.1.5-pyhd8ed1ab_0.conda", sha256 = "5aa925b2664dab74968f6b52cb7d160ae2808fd72846d0ec00b98a7affc7c86e" },
   { name = "stack_data", version = "0.6.3", build = "pyhd8ed1ab_1", url = "https://conda.anaconda.org/conda-forge/noarch/stack_data-0.6.3-pyhd8ed1ab_1.conda", sha256 = "570da295d421661af487f1595045760526964f41471021056e993e73089e9c41" },
   { name = "tabulate", version = "0.10.0", build = "pyhcf101f3_0", url = "https://conda.anaconda.org/conda-forge/noarch/tabulate-0.10.0-pyhcf101f3_0.conda", sha256 = "3f661e98a09f976775a494488beb3d35ebb00f535b169c6bd891f2e280d55783" },
   { name = "tk", version = "8.6.13", build = "noxft_h1df4ec4_4", url = "https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda", sha256 = "a1a241d172c1ccab067ba245206dd048bc3c2d1b84504b53c9468e99adfc16a1" },
@@ -672,17 +672,17 @@ glibc = "2.39"
 packages = [
   { name = "_openmp_mutex", version = "4.5", build = "20_gnu", url = "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda", sha256 = "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9" },
   { name = "binutils_impl_linux-64", version = "2.46.1", build = "default_hfdba357_103", url = "https://conda.anaconda.org/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda", sha256 = "98f9ddc6dc5d56a824b7eaea5bab6ad4bb47642288fc70d6b1b4024ac39d5595" },
-  { name = "conda-gcc-specs", version = "16.2.0", build = "hf8037ed_7", url = "https://conda.anaconda.org/conda-forge/linux-64/conda-gcc-specs-16.2.0-hf8037ed_7.conda", sha256 = "bd4817e82dd8b8c168ff0ed23de4a51af7c60666983f2ee3eb99922806604983" },
-  { name = "gcc", version = "16.2.0", build = "hc6a0c74_7", url = "https://conda.anaconda.org/conda-forge/linux-64/gcc-16.2.0-hc6a0c74_7.conda", sha256 = "c5f845589fbe63710e4c84cac980faa38dfc969924dc558b7b53a3742a0d53d4" },
-  { name = "gcc_impl_linux-64", version = "16.2.0", build = "h9891192_7", url = "https://conda.anaconda.org/conda-forge/linux-64/gcc_impl_linux-64-16.2.0-h9891192_7.conda", sha256 = "14acaa661e4c4ef6c65606612b8b08f8f079c6a9e6da3ffcb77056685c675651" },
+  { name = "conda-gcc-specs", version = "16.2.0", build = "hf8037ed_8", url = "https://conda.anaconda.org/conda-forge/linux-64/conda-gcc-specs-16.2.0-hf8037ed_8.conda", sha256 = "9b10869891480b471d5b28ce4c0dffdc19066e5df0fc5450a88ef698b5f56be9" },
+  { name = "gcc", version = "16.2.0", build = "hc6a0c74_8", url = "https://conda.anaconda.org/conda-forge/linux-64/gcc-16.2.0-hc6a0c74_8.conda", sha256 = "2ed656968737ce0e03cb6f18724ac91bbb151397257ea19bc6074440375429c7" },
+  { name = "gcc_impl_linux-64", version = "16.2.0", build = "hf10c6be_8", url = "https://conda.anaconda.org/conda-forge/linux-64/gcc_impl_linux-64-16.2.0-hf10c6be_8.conda", sha256 = "97dd3be3f384285e965cc174c7b420b50f6130ee3596169e1a413838593df766" },
   { name = "kernel-headers_linux-64", version = "6.12.0", build = "he073ed8_6", url = "https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-6.12.0-he073ed8_6.conda", sha256 = "73b11f31db6c9ebe63d900334fa4f46859aa1ddd8f37cfa5f25a043e0a59253c" },
   { name = "ld_impl_linux-64", version = "2.46.1", build = "default_hbd61a6d_103", url = "https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda", sha256 = "901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgcc-devel_linux-64", version = "16.2.0", build = "he3ce08f_107", url = "https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_107.conda", sha256 = "f1e7465f6b53f89b325e441c30ad7b19407b051eca556b6d0386ec05513b8e76" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
-  { name = "libsanitizer", version = "16.2.0", build = "h3048135_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_7.conda", sha256 = "e383569c331239308a8663facb76208fc0e141131ff3d17c1c2e50f34716a5a9" },
-  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda", sha256 = "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745" },
-  { name = "libstdcxx-devel_linux-64", version = "16.2.0", build = "h86e191b_107", url = "https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_107.conda", sha256 = "ebbad84bdebd8a9964020d74dcce0f211f1431878c66326f6115dcb59e4c3469" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgcc-devel_linux-64", version = "16.2.0", build = "he3ce08f_108", url = "https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda", sha256 = "05da5d4cb10fda2b6e4d3d41f21f6fa582cdeed28da12e336af42cbd4c74ace6" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
+  { name = "libsanitizer", version = "16.2.0", build = "h3048135_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda", sha256 = "cbc6f774985afe581ab5d0571f29068a020e1c62c657bc045b9a8e8cd641dfac" },
+  { name = "libstdcxx", version = "16.2.0", build = "h934c35e_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda", sha256 = "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399" },
+  { name = "libstdcxx-devel_linux-64", version = "16.2.0", build = "h86e191b_108", url = "https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda", sha256 = "bc78a44eca969548faaf9b3390e0efc55e55324508f5b5ac7ffa88ede020d58e" },
   { name = "libzlib", version = "1.3.2", build = "hc0fcb76_4", url = "https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda", sha256 = "0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3" },
   { name = "rust", version = "1.98.0", build = "hc89c8c8_0", url = "https://conda.anaconda.org/conda-forge/linux-64/rust-1.98.0-hc89c8c8_0.conda", sha256 = "137e8db74dc08aa6fd9483bf40950fef73394d0111dae16b57ed0dbd00608c72" },
   { name = "rust-std-x86_64-unknown-linux-gnu", version = "1.98.0", build = "h2c6d0dc_0", url = "https://conda.anaconda.org/conda-forge/noarch/rust-std-x86_64-unknown-linux-gnu-1.98.0-h2c6d0dc_0.conda", sha256 = "ba8d4cce49d13423204ed98422a52d33f36307f03801c8b31e15bd642013d722" },
@@ -707,29 +707,29 @@ bin = { sd = "sd" }
 
 [[tool]]
 name = "starship"
-source = "github:starship/starship@v1.27.0"
-spec = "12063c3fd39f8110"
-version = "v1.27.0"
+source = "github:starship/starship@v1.28.0"
+spec = "37c3aedad459029b"
+version = "v1.28.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89"
-tree = "ac1f8939975bdd5b5fc8f023f784f90a17473e6bd49222535d2e6c58828c0374"
+url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04"
+tree = "bdfcf88d45fa896d13b7f6ec80d1d8281a899c03275d5814d8c4bebd6b69c727"
 strip = 0
 bin = { starship = "starship" }
 
 [[tool]]
 name = "strop"
-source = "github:stropdev/strop@v0.80.0"
-spec = "9860612b94296d89"
-version = "v0.80.0"
+source = "github:stropdev/strop@v0.81.0"
+spec = "343fcdf9bb055d15"
+version = "v0.81.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/stropdev/strop/releases/download/v0.80.0/strop-0.80.0-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "5e7e7792a93b2f8cd90dacfdb548365cbc0fa52291479f231437237b756276d2"
-tree = "aa6ecce109b4e1378a515b85cad35ee6bcfccdb4af3c6f175c46445d2b1a37b4"
+url = "https://github.com/stropdev/strop/releases/download/v0.81.0/strop-0.81.0-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "232ef9cf5c8698b260788f1318f3ece13ed6e8c89cfba7bb4bfeaaa080ea135c"
+tree = "1a6c7930a4ceede25698e408753805bb4aac434b35a2de804403061e128fcce1"
 strip = 1
 bin = { strop = "strop" }
 
@@ -745,15 +745,15 @@ bin = {}
 
 [[tool]]
 name = "tuicr"
-source = "github:agavra/tuicr@v0.30.0"
-spec = "8b2e8e219ce3e788"
-version = "v0.30.0"
+source = "github:agavra/tuicr@v0.31.0"
+spec = "cc22951c994d0d87"
+version = "v0.31.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/agavra/tuicr/releases/download/v0.30.0/tuicr-0.30.0-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "bbd7a358c8450613177359bfbcc4bdbba68c98835311c5e424053a005610c9d2"
-tree = "237702e85cff7d16bc263b0317a34cbdb8ae625e059233c6f0e9c6e053bf19f2"
+url = "https://github.com/agavra/tuicr/releases/download/v0.31.0/tuicr-0.31.0-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "8171308b47244e8a072c13922bb62c57bf9ea46149d14f11278021e923da96ae"
+tree = "87121ba0308f29d1b816580802c5e900e067c6a73fe0962d889e7a0fe257ea64"
 strip = 0
 bin = { tuicr = "tuicr" }
 
@@ -773,15 +773,15 @@ bin = { typst = "typst" }
 
 [[tool]]
 name = "worktrunk"
-source = "github:max-sixty/worktrunk@v0.83.0"
-spec = "4baa1210cce10148"
-version = "v0.83.0"
+source = "github:max-sixty/worktrunk@v0.84.0"
+spec = "fffa5be5cb3fcb8e"
+version = "v0.84.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/max-sixty/worktrunk/releases/download/v0.83.0/worktrunk-x86_64-unknown-linux-musl.tar.xz"
-sha256 = "e0dd5e5eb365890ddc7b255183c227e441fbb7da04cab5b72e54fa80fd21818b"
-tree = "6579c19502f2d2eebbd5a4f63935ae87d231c1c9f3f7b165cb776c300ecaa6e2"
+url = "https://github.com/max-sixty/worktrunk/releases/download/v0.84.0/worktrunk-x86_64-unknown-linux-musl.tar.xz"
+sha256 = "6a6b2fe1fc630f94402b931b7120c8feecd6d10761c6f36b3aa913c041c61fd5"
+tree = "07e5624a9f6f460bd2947d4da5c9cf3abf382210637d06fa34eefe3e3a966b82"
 strip = 1
 bin = { git-wt = "git-wt", wt = "wt" }
 
@@ -796,8 +796,8 @@ bin = { xclip = "bin/xclip" }
 glibc = "2.28"
 packages = [
   { name = "_openmp_mutex", version = "4.5", build = "20_gnu", url = "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda", sha256 = "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9" },
-  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda", sha256 = "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea" },
-  { name = "libgomp", version = "16.2.0", build = "he0feb66_7", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda", sha256 = "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758" },
+  { name = "libgcc", version = "16.2.0", build = "ha9f2e26_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda", sha256 = "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618" },
+  { name = "libgomp", version = "16.2.0", build = "he0feb66_8", url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda", sha256 = "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd" },
   { name = "libuuid", version = "2.42.4", build = "hcfc3c73_1", url = "https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda", sha256 = "0e2e8f2daa9306e67f046e31092d637431d8cf0a26c407ab22401d108c2d4631" },
   { name = "libxcb", version = "1.17.0", build = "hb83e432_3", url = "https://conda.anaconda.org/conda-forge/linux-64/libxcb-1.17.0-hb83e432_3.conda", sha256 = "38021f35547021762c04860d1c9f2d3186b83e090e5f1773216045de06cf10cc" },
   { name = "pthread-stubs", version = "0.4", build = "h7cc23a3_1004", url = "https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda", sha256 = "4a44fd00ea73b79ca2c89b0727b9ccf61c506ead71e67a9abfa4c590042b5a4a" },
@@ -842,14 +842,14 @@ bin = { ya = "ya", yazi = "yazi" }
 
 [[tool]]
 name = "zoxide"
-source = "github:ajeetdsouza/zoxide@v0.10.0"
-spec = "c4d5861817a7bfef"
-version = "v0.10.0"
+source = "github:ajeetdsouza/zoxide@v0.11.0"
+spec = "fe5cf9e7c700bd87"
+version = "v0.11.0"
 inferred = ["asset", "strip", "bin", "abi"]
 
 [tool.linux-x86_64]
-url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "2d93385b99f3e82cf2701609a1bffcad863fbeb75aa3fe7eb6be4d29be68b1ae"
-tree = "4ff01314d9e46ce5e7078ca293327e3f3321bce0924ffd779a3a1861e664d4bc"
+url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0"
+tree = "30a2124628ff4c91fd67b9bfd2273cc970d19b31a561bf41585464ad7ab96e7d"
 strip = 0
 bin = { zoxide = "zoxide" }

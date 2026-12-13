@@ -29,6 +29,32 @@ type -P procs >/dev/null && alias ps='procs'
 type -P xh    >/dev/null && alias http='xh'
 # grep/find keep POSIX syntax for pasted commands; reach for rg / fd directly.
 
+# Pi's fuzzy `--model astra` also matches Astra Healthcare. Pick the newest
+# standard OpenAI release, but leave subcommands and session restores to Pi.
+pi() {
+  case ${1-} in
+    install|remove|uninstall|update|list|config|auth|mcp) command pi "$@"; return ;;
+  esac
+  local arg model
+  for arg in "$@"; do
+    case $arg in
+      --) break ;;
+      --model|--models|--provider|--agent-dir) command pi "$@"; return ;;
+      --continue|-c|--resume|-r|--session|--session-id|--fork) command pi "$@"; return ;;
+      --help|-h|--version|-v|--list-models|--export) command pi "$@"; return ;;
+    esac
+  done
+  model=$(command pi --offline --no-extensions --list-models astra |
+    awk '$1 == "openai" && $2 ~ /^gpt-[0-9]+([.][0-9]+)*-astra$/ {print $2}' |
+    sort -V | tail -n 1)
+  if [[ -n $model ]]; then
+    command pi --model "openai/$model" "$@"
+  else
+    echo 'No standard OpenAI Astra found; using Pi’s normal selection.' >&2
+    command pi "$@"
+  fi
+}
+
 # --- direnv: a folder's .envrc (e.g. a gripsack project's) loads on `cd` and
 #     unloads on leaving. Prepended to PROMPT_COMMAND, so it runs before the
 #     retro prompt draws the environment's name.

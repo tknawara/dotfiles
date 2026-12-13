@@ -2,15 +2,15 @@
 schema = 1
 
 [tools]
-atuin = "github:atuinsh/atuin@v18.25.1"
+atuin = "github:atuinsh/atuin@v18.28.0"
 bat = "github:sharkdp/bat@v0.27.0"
 bottom = "github:ClementTsang/bottom@0.15.0"
 cadence = { github = "cadence-typing/cadence", version = "v0.1.0-rc.2", asset = "cadence-*-x86_64-unknown-linux-musl.tar.gz", bin = ["cadence"] }
-d2 = { github = "terrastruct/d2", version = "v0.10.1", asset = "d2-*-linux-amd64.tar.gz", bin = ["d2"] }
+d2 = { github = "terrastruct/d2", version = "v0.11.0", asset = "d2-*-linux-amd64.tar.gz", bin = ["d2"] }
 delta = "github:dandavison/delta@0.23.0"
 dust = "github:bootandy/dust@v1.2.8"
 eza = "github:eza-community/eza@v0.23.5"
-fastfetch = { github = "fastfetch-cli/fastfetch", version = "2.71.0", bin = ["fastfetch"] }
+fastfetch = { github = "fastfetch-cli/fastfetch", version = "2.72.0", bin = ["fastfetch"] }
 fd = "github:sharkdp/fd@v10.5.2"
 fish = "github:fish-shell/fish-shell@4.9.3"
 flyline = { github = "HalFrgrd/flyline", version = "v1.11.0", asset = "libflyline-*-x86_64-unknown-linux-gnu.tar.gz", bin = [] }
@@ -19,24 +19,24 @@ gitui = "github:gitui-org/gitui@v0.28.1"
 herdr = "github:herdrdev/herdr@v0.9.5"
 hunk = "github:modem-dev/hunk@v0.25.0"
 hyperfine = "github:sharkdp/hyperfine@v2.0.0"
-lazygit = "github:jesseduffield/lazygit@v0.67.0"
-nvim = "github:neovim/neovim@v0.12.6"
+lazygit = "github:jesseduffield/lazygit@v0.68.0"
+nvim = "github:neovim/neovim@v0.13.0"
 # Pi's self-contained release binary. Upgrades are a version bump here plus `grip lock`:
 # `pi update` cannot replace a binary it did not install. Keep it equal to `testedPi`
 # in home/.pi/agent/extensions/claude-tools.ts (tests/pi-presentation.mjs checks both).
-pi = { github = "earendil-works/pi", version = "v1.9.1", asset = "pi-linux-x64.tar.gz", bin = ["pi"] }
+pi = { github = "earendil-works/pi", version = "v1.10.0", asset = "pi-linux-x64.tar.gz", bin = ["pi"] }
 procs = "github:dalance/procs@v0.14.12"
 ripgrep = "github:BurntSushi/ripgrep@16.0.0"
 sd = "github:chmln/sd@v1.1.0"
-starship = "github:starship/starship@v1.27.0"
-strop = "github:stropdev/strop@v0.80.0"
+starship = "github:starship/starship@v1.28.0"
+strop = "github:stropdev/strop@v0.81.0"
 tpm = "git:https://github.com/tmux-plugins/tpm@e261deb1b47614eed3400089ce7197dc68acc4eb"
-tuicr = "github:agavra/tuicr@v0.30.0"
+tuicr = "github:agavra/tuicr@v0.31.0"
 typst = "github:typst/typst@v0.15.1"
-worktrunk = "github:max-sixty/worktrunk@v0.83.0"
+worktrunk = "github:max-sixty/worktrunk@v0.84.0"
 xh = "github:ducaale/xh@v0.26.3"
 yazi = "github:sxyazi/yazi@v26.9.1"
-zoxide = "github:ajeetdsouza/zoxide@v0.10.0"
+zoxide = "github:ajeetdsouza/zoxide@v0.11.0"
 
 # Keep the editor and terminal programs together in one conda-forge prefix.
 # Bash belongs to the prefix but the user's interactive shell stays /bin/bash.
@@ -53,7 +53,7 @@ with = ["yt-dlp", "socat"]
 bin = ["ffmpeg", "ffprobe", "yt-dlp", "socat"]
 glibc = "2.28"
 
-# Node.js and npm for `pi install npm:...` packages and the Pi renderer tests. Pi 1.8 needs 22.19+.
+# Node.js and npm for `pi install npm:...` packages and the Pi renderer tests. Pi needs 22.19+.
 [tools.node]
 conda = "nodejs"
 version = "24"
@@ -108,7 +108,6 @@ CC_x86_64_unknown_linux_gnu = "rust-cc"
 # application rewrites, blocks inside files the system owns, and files that come from tools.
 [files]
 "~/.config/nvim/lazy-lock.json"    = "copy"
-"~/.claude/settings.json"          = "copy"
 "~/.bashrc"                        = "block"
 "~/.profile"                       = { block = "home/.config/shell/profile.sh" }
 "~/.config/tmux/plugins/tpm"       = { tool = "tpm" }

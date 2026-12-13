@@ -45,7 +45,7 @@ jobs:
             echo "$tool -> $resolved"
             test "$resolved" = "$HOME/.local/bin/$tool"
           done
-          test "$(grip --version)" = 'grip 1.1.0'
+          test "$(grip --version)" = 'grip 1.1.1'
           codex --version
           claude --version
           pi --version
@@ -74,7 +74,9 @@ jobs:
           tmux -V
           python3 -IB -c 'import sys, numpy, pandas, polars, scipy, yaml; assert sys.version_info[:2] == (3, 13)'
           cmp home/.config/helix/config.toml "$HOME/.config/helix/config.toml"
-          cmp home/.claude/settings.json "$HOME/.claude/settings.json"
+          jq -e --slurpfile managed configs/claude/settings.json 'contains($managed[0])' "$HOME/.claude/settings.json"
+          jq '.autoMode = {environment: ["local only"]}' "$HOME/.claude/settings.json" > "$RUNNER_TEMP/claude.json"
+          mv "$RUNNER_TEMP/claude.json" "$HOME/.claude/settings.json"
           theme=/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json
           cmp configs/powershell/retro-amber.omp.json "$theme"
           sha256sum "$HOME/.profile" "$HOME/.bashrc" "$theme" > "$RUNNER_TEMP/applied.sha256"
@@ -119,5 +121,6 @@ jobs:
           ./install.sh
           source "$HOME/.profile"
           grip --home --locked plan wsl --check
+          jq -e '.autoMode.environment == ["local only"]' "$HOME/.claude/settings.json"
           sha256sum --check "$RUNNER_TEMP/applied.sha256"
           git diff --exit-code -- gripsack.lock

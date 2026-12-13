@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo=$(dirname -- "$(realpath -- "$0")")
 export PATH="$HOME/.local/bin:$PATH"
-version=1.1.0
+version=1.1.1
 
 stage() { printf '\n==> %s\n' "$1"; }
 usage() {
@@ -24,17 +24,18 @@ if (( EUID == 0 )); then echo 'Run as your Ubuntu user.' >&2; exit 1; fi
 installer=$(mktemp)
 trap 'rm -f -- "$installer"' EXIT
 
-restore_pi_settings() (
+# Keep application-generated settings (including Claude's private autoMode context) local.
+restore_settings() (
   local settings defaults tmp
-  settings=$(realpath -m -- "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/settings.json")
-  defaults="$repo/configs/pi/settings.json"
+  settings=$(realpath -m -- "$2/settings.json")
+  defaults="$repo/configs/$1/settings.json"
   mkdir -p -- "$(dirname -- "$settings")"
   tmp=$(mktemp -- "$settings.XXXXXX")
   trap 'rm -f -- "$tmp"' EXIT
   if [[ -e $settings ]]; then
     jq -es --slurpfile managed "$defaults" '
-      if length == 1 and (.[0] | type) == "object" then .[0] + $managed[0]
-      else error("Expected a single Pi settings object") end
+      if length == 1 and (.[0] | type) == "object" then .[0] * $managed[0]
+      else error("Expected a single settings object") end
     ' "$settings" > "$tmp"
   else
     cp -- "$defaults" "$tmp"
@@ -65,7 +66,7 @@ install_agents() {
   pi --version
 
   stage 'Restore Pi settings'
-  restore_pi_settings
+  restore_settings pi "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 
   stage 'Restore Pi packages'
   local package
@@ -105,6 +106,8 @@ if [[ $mode == plan ]]; then exit 0; fi
 stage "Apply the $environment environment"
 "$grip" --locked --verbose apply "$environment"
 "$grip" status
+stage 'Restore Claude Code settings'
+restore_settings claude "$HOME/.claude"
 # Make unit changes visible without opening a browser or enabling boot startup.
 if [[ $environment == wsl && -S ${XDG_RUNTIME_DIR:-/nonexistent}/systemd/private ]] && command -v systemctl >/dev/null; then
   stage 'Reload user systemd units'

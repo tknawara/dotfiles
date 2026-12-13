@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { createBashToolDefinition, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, ToolExecutionComponent, UserMessageComponent } from '@earendil-works/pi-coding-agent';
+import { createBashToolDefinition, createEventBus, createReadToolDefinition, DefaultResourceLoader, getMarkdownTheme, initTheme, ToolExecutionComponent, UserMessageComponent } from '@earendil-works/pi-coding-agent';
 import { CombinedAutocompleteProvider, Editor, Text, colorToHex, stripTerminalSequences, visibleWidth } from '@earendil-works/pi-tui';
 import tools, { testedPi, testedSubagents } from '../home/.pi/agent/extensions/claude-tools.ts';
 import tasks from '../home/.pi/agent/extensions/tasks.ts';
@@ -187,7 +187,7 @@ test('workflow modes guard tool calls, including nested and overridden tools, an
 test('footer counts live shell calls and right-aligns remaining plan quota without losing reset windows', async () => {
   const handlers = {}, statuses = new Map(), calls = [];
   let footerSlot, idle = true, draft = '', release;
-  footer({ on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
+  footer({ events: createEventBus(), on: (name, cb) => { handlers[name] = cb; }, registerCommand() {},
     getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
     exec: (cmd, args) => { calls.push(args); return new Promise(done => { release = () => done({ code: 0, stdout: 'retro' }); }); } });
   const ctx = { mode: 'tui', cwd: '/repo', isIdle: () => idle, getContextUsage: () => undefined,
@@ -302,11 +302,89 @@ test('native paste is compact while editing and submitted Markdown has no unpain
   }
 });
 
-test('subagent results use summary mode and FleetView is the only live agent widget', async () => {
+test('footer shows bounded live fleet rows below statuses and releases requests and clocks', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 100_000 });
+  const events = createEventBus(), requests = [], handlers = {};
+  let slot, renders = 0;
+  events.on('subagents:rpc:v1:request', request => requests.push(request));
+  footer({ events, on: (name, fn) => { handlers[name] = fn; }, registerCommand() {},
+    getCommands: () => ['tasks', 'subagents-fleet'].map(name => ({ source: 'extension', name })),
+    exec: async () => ({ code: 0, stdout: 'retro' }) });
+  const ctx = { mode: 'tui', cwd: '/repo', getContextUsage() {}, isIdle: () => true,
+    ui: { getEditorText: () => '', setFooter(fn) {
+      slot = fn({ requestRender: () => renders++ }, theme, { onBranchChange: () => () => {},
+        getExtensionStatuses: () => new Map([['usage', 'quota'], ['another', 'other status']]) });
+    } } };
+  const render = width => slot.render(width).map(stripTerminalSequences);
+  const tick = ms => t.mock.timers.tick(ms);
+  const respond = ({ requestId }, entries, totalActive = entries.length) => {
+    events.emit(`subagents:rpc:v1:reply:${requestId}`, { version: 1, requestId, success: true,
+      data: { fleet: { version: 1, entries, totalActive, omitted: totalActive - entries.length } } });
+  };
+  const child = { agent: 'worker', startedAt: 88_000, tokens: { total: 12400 } };
+  handlers.session_start({}, ctx);
+  try {
+    await Promise.resolve();
+    const idle = render(72);
+    assert.equal(idle[0], 'retro');
+    assert.match(idle[1], /quota$/);
+    assert.equal(idle[2], 'other status');
+    assert.equal(idle.length, 3);
+    events.emit('subagents:rpc:v1:ready', {});
+    tick(250);
+    assert.equal(requests.length, 1);
+    assert.deepEqual(requests[0], { version: 1, method: 'status', requestId: requests[0].requestId });
+    for (let i = 0; i < 5; i++) events.emit('subagent:jobs-changed', { version: 1 });
+    tick(250);
+    assert.equal(requests.length, 1);
+    respond(requests[0], [{ ...child, role: 'Fix\nlogin' }, { ...child, goal: '\x1b[31mReview 界面\x1b[0m' },
+      { ...child, role: '界'.repeat(80) }, { ...child, agent: 'scout' }, { ...child, role: 'hidden' }], 8);
+    const rows = render(72);
+    assert.deepEqual(rows.slice(0, 3), idle);
+    assert.equal(rows.length, 8);
+    assert.match(rows[3], /● worker +Fix login +12s +12\.4k tok$/);
+    assert.match(rows[4], /● worker +Review 界面/);
+    assert.ok(!slot.render(72)[4].includes('\x1b[31m'));
+    assert.match(rows[5], /界… +12s +12\.4k tok$/);
+    assert.match(rows[6], /● scout +12s/);
+    assert.match(rows[7], /\+4 more$/);
+    assert.ok(rows.slice(3, 7).every(s => visibleWidth(s) === 72));
+    for (const w of [1, 12, 24, 40]) assert.ok(render(w).every(s => visibleWidth(s) <= w));
+    tick(1000);
+    assert.equal(requests.length, 2); // single trailing read
+    assert.match(render(72)[3], /13s/);
+    respond(requests[1], []);
+    assert.deepEqual(render(72), idle);
+    const baseline = renders;
+    tick(1100);
+    assert.equal(renders, baseline);
+    assert.equal(requests.length, 2); // no polling
+    handlers.tool_execution_update({ toolName: 'subagent' });
+    tick(250);
+    respond(requests[2], [child]);
+    assert.equal(render(72).length, 4);
+    events.emit('subagent:async-complete', {});
+    tick(250);
+    tick(3100); // missing reply must not leave stale agents or block future reads
+    assert.deepEqual(render(72), idle);
+    respond(requests[3], [child]);
+    assert.deepEqual(render(72), idle);
+    events.emit('subagent:jobs-changed', {});
+    tick(250);
+    assert.equal(requests.length, 5);
+  } finally { handlers.session_shutdown(); }
+  const stopped = renders;
+  respond(requests[4], [child]);
+  events.emit('subagent:jobs-changed', {});
+  tick(4000);
+  assert.equal(renders, stopped);
+  assert.equal(requests.length, 5);
+});
+
+test('subagent results use summary mode with no duplicate widgets above the footer', async () => {
   const config = JSON.parse(await readFile(resolve(agentDir, 'extensions/subagent/config.json'), 'utf8'));
   assert.equal(config.inlineToolDisplay, 'summary');
-  assert.equal(config.fleetView, true);
-  assert.equal(config.fleetViewPlacement, 'belowEditor');
+  assert.equal(config.fleetView, false);
   assert.equal(config.asyncWidget, false);
 });
 

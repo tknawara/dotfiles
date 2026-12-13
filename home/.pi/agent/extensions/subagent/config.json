@@ -1,6 +1,5 @@
 {
   "inlineToolDisplay": "summary",
-  "fleetView": true,
-  "fleetViewPlacement": "belowEditor",
+  "fleetView": false,
   "asyncWidget": false
 }

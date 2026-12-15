@@ -1,0 +1,463 @@
+# Complete migration candidate for dotfiles commit
+# 8319bd8576aeecf94bb0a87216f3c055d2625261. NOT supported by the shipped grip CLI.
+# The existing gripsack.ts, profiles/*.ts, env.toml and gripsack.lock stay active.
+#
+# Finite data contract for the migration comparison:
+# - The caller explicitly supplies this repository as the workspace root.
+#   Input/body/lock paths below are workspace-relative, never guessed from CWD
+#   or resolved relative to this proposal directory.
+# - Targets, host runtimes and Conda requirements are named data references.
+#   Package defaults supply only an omitted target/layout; there is no merge DSL.
+# - Missing references, unknown fields and duplicate names/exposures must fail.
+# - Package source specs and resolved-layout declarations are preserved exactly.
+#   Existing {version}/{version.bare} source selectors retain their lock meaning.
+# - command_links expands only listed packages' declared commands, in listed
+#   package/command order, into identity-content artifact-file symlinks.
+#   Those 28 links precede the 22 explicit profile files. They are not launchers.
+# - Every file has identity content. repo_tree defaults include/exclude to [].
+#   artifact_tree includes are a set, normalized by the existing source rules.
+# - Environment variables are literal strings. Hook env entries are typed
+#   artifact references, not shell expressions or arbitrary host reads.
+# - Hook bodies are captured verbatim, without adding a trailing newline.
+#   Bash runs only at the existing post_link effect boundary, not at parse time.
+# - Destination ~/ paths and the explicit /mnt/c path keep their current
+#   Gripsack path/ownership semantics; inputs never use that destination grammar.
+schema_version = 0
+
+[workspace]
+name = "tarek"
+path_base = "workspace"
+lockfile = "gripsack.lock"
+
+[workspace.capture]
+exclude = ["node_modules"]
+
+[workspace.settings]
+keep_generations = 20
+
+[targets.linux]
+os = "linux"
+arch = "x86_64"
+
+[targets.gnu]
+os = "linux"
+arch = "x86_64"
+abi = "gnu"
+
+[host_runtimes.gnu]
+library_directories = ["/usr/lib/x86_64-linux-gnu"]
+
+[requirements.standard]
+libc = { family = "glibc", version = "2.28" }
+linux = "4.18"
+
+[requirements.cpp]
+libc = { family = "glibc", version = "2.39" }
+linux = "4.18"
+
+[package_defaults]
+target = "linux"
+layout = "relocatable"
+
+# Release tools. Selectors float in declarations; gripsack.lock owns the pins.
+
+[packages.fish]
+source = "github_release"
+repo = "fish-shell/fish-shell"
+asset = "fish-{version}-linux-x86_64.tar.xz"
+commands = { fish = "fish" }
+
+[packages.starship]
+source = "github_release"
+repo = "starship/starship"
+asset = "starship-x86_64-unknown-linux-musl.tar.gz"
+commands = { starship = "starship" }
+
+[packages.atuin]
+source = "github_release"
+repo = "atuinsh/atuin"
+asset = "atuin-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { atuin = "atuin" }
+
+[packages.strop]
+source = "github_release"
+repo = "stropdev/strop"
+asset = "strop-{version.bare}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { strop = "strop" }
+
+[packages.nvim]
+source = "github_release"
+repo = "neovim/neovim"
+asset = "nvim-linux-x86_64.tar.gz"
+archive_root = "single_directory"
+target = "gnu"
+host_runtime = "gnu"
+commands = { nvim = "bin/nvim" }
+
+[packages.gitui]
+source = "github_release"
+repo = "gitui-org/gitui"
+asset = "gitui-linux-x86_64.tar.gz"
+commands = { gitui = "gitui" }
+
+[packages.lazygit]
+source = "github_release"
+repo = "jesseduffield/lazygit"
+asset = "lazygit_{version.bare}_linux_x86_64.tar.gz"
+commands = { lazygit = "lazygit" }
+
+[packages.tuicr]
+source = "github_release"
+repo = "agavra/tuicr"
+asset = "tuicr-{version.bare}-x86_64-unknown-linux-musl.tar.gz"
+commands = { tuicr = "tuicr" }
+
+[packages.hunk]
+source = "github_release"
+repo = "modem-dev/hunk"
+asset = "hunkdiff-linux-x64.tar.gz"
+archive_root = "single_directory"
+target = "gnu"
+host_runtime = "gnu"
+commands = { hunk = "hunk" }
+
+[packages.gh-dash]
+source = "github_release"
+repo = "dlvhdr/gh-dash"
+asset = "gh-dash_{version}_linux-amd64"
+commands = { gh-dash = "gh-dash_{version}_linux-amd64" }
+
+[packages.worktrunk]
+source = "github_release"
+repo = "max-sixty/worktrunk"
+asset = "worktrunk-x86_64-unknown-linux-musl.tar.xz"
+archive_root = "single_directory"
+commands = { wt = "wt", git-wt = "git-wt" }
+
+[packages.yazi]
+source = "github_release"
+repo = "sxyazi/yazi"
+asset = "yazi-x86_64-unknown-linux-musl.zip"
+archive_root = "single_directory"
+commands = { yazi = "yazi", ya = "ya" }
+
+[packages.bat]
+source = "github_release"
+repo = "sharkdp/bat"
+asset = "bat-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { bat = "bat" }
+
+[packages.ripgrep]
+source = "github_release"
+repo = "BurntSushi/ripgrep"
+asset = "ripgrep-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { rg = "rg" }
+
+[packages.fd]
+source = "github_release"
+repo = "sharkdp/fd"
+asset = "fd-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { fd = "fd" }
+
+[packages.eza]
+source = "github_release"
+repo = "eza-community/eza"
+asset = "eza_x86_64-unknown-linux-musl.tar.gz"
+commands = { eza = "eza" }
+
+[packages.fastfetch]
+source = "github_release"
+repo = "fastfetch-cli/fastfetch"
+asset = "fastfetch-linux-amd64.tar.gz"
+archive_root = "single_directory"
+target = "gnu"
+host_runtime = "gnu"
+commands = { fastfetch = "usr/bin/fastfetch" }
+
+[packages.zoxide]
+source = "github_release"
+repo = "ajeetdsouza/zoxide"
+asset = "zoxide-{version.bare}-x86_64-unknown-linux-musl.tar.gz"
+commands = { zoxide = "zoxide" }
+
+[packages.dust]
+source = "github_release"
+repo = "bootandy/dust"
+asset = "dust-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { dust = "dust" }
+
+[packages.procs]
+source = "github_release"
+repo = "dalance/procs"
+asset = "procs-{version}-x86_64-linux.zip"
+commands = { procs = "procs" }
+
+[packages.bottom]
+source = "github_release"
+repo = "ClementTsang/bottom"
+asset = "bottom_x86_64-unknown-linux-musl.tar.gz"
+commands = { btm = "btm" }
+
+[packages.sd]
+source = "github_release"
+repo = "chmln/sd"
+asset = "sd-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { sd = "sd" }
+
+[packages.delta]
+source = "github_release"
+repo = "dandavison/delta"
+asset = "delta-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { delta = "delta" }
+
+[packages.hyperfine]
+source = "github_release"
+repo = "sharkdp/hyperfine"
+asset = "hyperfine-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { hyperfine = "hyperfine" }
+
+[packages.xh]
+source = "github_release"
+repo = "ducaale/xh"
+asset = "xh-{version}-x86_64-unknown-linux-musl.tar.gz"
+archive_root = "single_directory"
+commands = { xh = "xh" }
+
+[packages.herdr]
+source = "github_release"
+repo = "herdrdev/herdr"
+asset = "herdr-linux-x86_64"
+commands = { herdr = "herdr-linux-x86_64" }
+
+# Coherent Conda sources: internal Bash stays a declared package command,
+# but only the explicit conda-links hook bindings expose commands at home.
+
+[packages.cli-conda]
+source = "conda_environment"
+channels = ["conda-forge"]
+requirements = "standard"
+layout = "prefix_materialized"
+commands = { hx = "bin/hx", tmux = "bin/tmux", htop = "bin/htop", gh = "bin/gh", bash = "bin/bash" }
+packages = { helix = "*", tmux = "*", htop = "*", gh = "*", bash = "*" }
+
+[packages.python]
+source = "conda_environment"
+channels = ["conda-forge"]
+requirements = "standard"
+layout = "prefix_materialized"
+commands = { python = "bin/python", python3 = "bin/python3", ipython = "bin/ipython", pytest = "bin/pytest", ruff = "bin/ruff" }
+
+[packages.python.packages]
+python = "3.13.*"
+numpy = "*"
+pandas = "*"
+polars = "*"
+scipy = "*"
+httpx = "*"
+requests = "*"
+rich = "*"
+typer = "*"
+pyyaml = "*"
+# Preserve the current libyaml compatibility pin.
+yaml = "0.2.5.*"
+tomli-w = "*"
+jinja2 = "*"
+beautifulsoup4 = "*"
+openpyxl = "*"
+tabulate = "*"
+tqdm = "*"
+ipython = "*"
+pytest = "*"
+ruff = "*"
+
+[packages.cpp-toolchain]
+source = "conda_environment"
+channels = ["conda-forge"]
+requirements = "cpp"
+layout = "prefix_materialized"
+commands = { gcc = "bin/gcc", "g++" = "bin/g++", cc = "bin/gcc", "c++" = "bin/g++", cmake = "bin/cmake", ninja = "bin/ninja", make = "bin/make" }
+packages = { gcc = "15.*", gxx = "15.*", cmake = "*", ninja = "*", make = "*", sysroot_linux-64 = "2.39.*" }
+
+# Shell artifacts. Flyline intentionally retains the original target without
+# an authored GNU ABI/host-runtime override, despite GNU in the asset name.
+
+[packages.flyline]
+source = "github_release"
+repo = "HalFrgrd/flyline"
+asset = "libflyline-{version}-x86_64-unknown-linux-gnu.tar.gz"
+commands = {}
+
+[packages.tpm]
+source = "git"
+url = "https://github.com/tmux-plugins/tpm"
+rev = "e261deb1b47614eed3400089ce7197dc68acc4eb"
+commands = {}
+
+# Only this environment puts the C++ toolchain on PATH. The personal profile
+# still depends on cpp-toolchain through clangd-gcc15's CPP_GXX reference.
+
+[environments.cpp]
+packages = ["cpp-toolchain"]
+target = "linux"
+env = { GRIP_ENV = "cpp" }
+
+# Existing post_link effects, preserved verbatim rather than run while parsing.
+# These writes are performed by hooks; they are not owned profile-file records.
+
+[hooks.conda-links]
+trigger = "post_link"
+interpreter = { package = "cli-conda", command = "bash" }
+options = ["-e", "-u", "-o", "pipefail"]
+body_file = "proposals/toml/hooks/conda-links.bash"
+
+[hooks.conda-links.env]
+LINK_hx = { package = "cli-conda", path = "bin/hx" }
+LINK_tmux = { package = "cli-conda", path = "bin/tmux" }
+LINK_htop = { package = "cli-conda", path = "bin/htop" }
+LINK_gh = { package = "cli-conda", path = "bin/gh" }
+LINK_python = { package = "python", path = "bin/python" }
+LINK_python3 = { package = "python", path = "bin/python3" }
+LINK_ipython = { package = "python", path = "bin/ipython" }
+LINK_pytest = { package = "python", path = "bin/pytest" }
+LINK_ruff = { package = "python", path = "bin/ruff" }
+
+[hooks.clangd-gcc15]
+trigger = "post_link"
+interpreter = { package = "cli-conda", command = "bash" }
+options = ["-e", "-u", "-o", "pipefail"]
+body_file = "proposals/toml/hooks/clangd-gcc15.bash"
+env = { CPP_GXX = { package = "cpp-toolchain", path = "bin/g++" } }
+
+[profiles.personal]
+hooks = ["conda-links", "clangd-gcc15"]
+
+[profiles.personal.command_links]
+directory = "~/.local/bin"
+packages = [
+  "fish", "starship", "atuin", "strop", "nvim",
+  "gitui", "lazygit", "tuicr", "hunk", "gh-dash", "worktrunk",
+  "yazi", "bat", "ripgrep", "fd", "eza", "fastfetch",
+  "zoxide", "dust", "procs", "bottom", "sd", "delta", "hyperfine", "xh",
+  "herdr",
+]
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/fish" }
+destination = "~/.config/fish"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/starship/starship.toml" }
+destination = "~/.config/starship.toml"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/atuin" }
+destination = "~/.config/atuin"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/nvim" }
+destination = "~/.config/nvim"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/nvim-lock/lazy-lock.json" }
+destination = "~/.config/nvim/lazy-lock.json"
+ownership = "tracked_copy"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/gitui" }
+destination = "~/.config/gitui"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/lazygit/config.yml" }
+destination = "~/.config/lazygit/config.yml"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/tuicr/config.toml" }
+destination = "~/.config/tuicr/config.toml"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/gh-dash" }
+destination = "~/.config/gh-dash"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/yazi" }
+destination = "~/.config/yazi"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/bat/config" }
+destination = "~/.config/bat/config"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "artifact_file", package = "flyline", path = "libflyline.so.{version.bare}" }
+destination = "~/.local/lib/bash/libflyline.so"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/retro-prompt" }
+destination = "~/.config/retro-prompt"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/shell/interactive.bash" }
+destination = "~/.config/shell/interactive.bash"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/shell/bashrc.sh" }
+destination = "~/.bashrc"
+ownership = "managed_block"
+marker = "gripsack-shell"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/shell/profile.sh" }
+destination = "~/.profile"
+ownership = "managed_block"
+marker = "gripsack-env"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/tmux/tmux.conf" }
+destination = "~/.config/tmux/tmux.conf"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "artifact_tree", package = "tpm", include = ["bin", "bindings", "scripts", "tpm"] }
+destination = "~/.config/tmux/plugins/tpm"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_tree", path = "configs/helix" }
+destination = "~/.config/helix"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/claude/settings.json" }
+destination = "~/.claude/settings.json"
+ownership = "tracked_copy"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/claude/statusline.sh" }
+destination = "~/.claude/statusline.sh"
+ownership = "symlink"
+
+[[profiles.personal.files]]
+source = { kind = "repo_file", path = "configs/powershell/retro-amber.omp.json" }
+destination = "/mnt/c/Users/tarek/.poshthemes/retro-amber.omp.json"
+ownership = "tracked_copy"

@@ -208,16 +208,16 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     statuses.set('usage', 'chatgpt plan 66% ↻ 2h 0% weekly');
     statuses.set('another', 'other status');
     const rows = render(100);
-    assert.equal(rows[0], 'retro');
-    assert.match(rows[1], /^ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
+    assert.equal(rows[0], '╭─ retro');
+    assert.match(rows[1], /^╰─ ready · \/tasks for agents +chatgpt plan ▰{5}▱{3} 66% ↻ 2h ▱{8} 0% weekly$/);
     assert.equal(visibleWidth(rows[1]), 100);
-    assert.equal(rows[2], 'other status');
+    assert.equal(rows[2], '   other status');
     idle = false;
     for (const id of ['a', 'a', 'b']) handlers.tool_execution_start({ toolName: 'bash', toolCallId: id });
     handlers.tool_execution_start({ toolName: 'read', toolCallId: 'c' });
-    assert.match(render(100)[1], /^⏵⏵ working · 2 shells/);
+    assert.match(render(100)[1], /^╰─ ⏵⏵ working · 2 shells/);
     handlers.tool_execution_end({ toolCallId: 'a' });
-    assert.match(render(100)[1], /^⏵⏵ working · 1 shell ·/);
+    assert.match(render(100)[1], /^╰─ ⏵⏵ working · 1 shell ·/);
     const narrow = render(24);
     assert.ok(narrow.every(s => visibleWidth(s) <= 24));
     assert.match(narrow.join(' '), /66%/);
@@ -226,14 +226,14 @@ test('footer counts live shell calls and right-aligns remaining plan quota witho
     idle = true;
     handlers.agent_settled();
     statuses.set('usage', 'usage err: unavailable');
-    assert.match(render(70)[1], /^ready · \/tasks for agents +usage err: unavailable$/);
+    assert.match(render(70)[1], /^╰─ ready · \/tasks for agents +usage err: unavailable$/);
     statuses.clear();
     for (const [input, mode] of [['  !pwd', 'shell'], ['!!pwd', 'shell (no context)'], ['hello!', ''], ['', '']]) {
       draft = input;
-      assert.deepEqual(render(70).slice(1), [[mode, 'ready', '/tasks for agents'].filter(Boolean).join(' · ')]);
+      assert.deepEqual(render(70).slice(1), ['╰─ ' + [mode, 'ready', '/tasks for agents'].filter(Boolean).join(' · ')]);
     }
     statuses.set('dotfiles-workflow-mode', 'plan'); draft = '!pwd';
-    assert.deepEqual(render(70).slice(1), ['plan · shell · ready · /tasks for agents']);
+    assert.deepEqual(render(70).slice(1), ['╰─ plan · shell · ready · /tasks for agents']);
     assert.deepEqual(render(0), []);
   } finally { handlers.session_shutdown(); }
 });
@@ -326,9 +326,9 @@ test('footer shows bounded live fleet rows below statuses and releases requests 
   try {
     await Promise.resolve();
     const idle = render(72);
-    assert.equal(idle[0], 'retro');
+    assert.equal(idle[0], '╭─ retro');
     assert.match(idle[1], /quota$/);
-    assert.equal(idle[2], 'other status');
+    assert.equal(idle[2], '   other status');
     assert.equal(idle.length, 3);
     events.emit('subagents:rpc:v1:ready', {});
     tick(250);
@@ -337,22 +337,27 @@ test('footer shows bounded live fleet rows below statuses and releases requests 
     for (let i = 0; i < 5; i++) events.emit('subagent:jobs-changed', { version: 1 });
     tick(250);
     assert.equal(requests.length, 1);
-    respond(requests[0], [{ ...child, role: 'Fix\nlogin' }, { ...child, goal: '\x1b[31mReview 界面\x1b[0m' },
-      { ...child, role: '界'.repeat(80) }, { ...child, agent: 'scout' }, { ...child, role: 'hidden' }], 8);
+    respond(requests[0], [{ ...child, agent: 'reviewer', role: 'Review', startedAt: 32_000, tokens: { total: 267300 } },
+      { ...child, role: 'Fix\nlogin' }, { ...child, goal: '\x1b[31mReview 界面\x1b[0m' },
+      { ...child, role: '界'.repeat(80) }, { ...child, agent: 'scout', role: 'Check tests', tokens: { total: 900 } },
+      { ...child, role: 'hidden' }], 8);
     const rows = render(72);
     assert.deepEqual(rows.slice(0, 3), idle);
-    assert.equal(rows.length, 8);
-    assert.match(rows[3], /● worker +Fix login +12s +12\.4k tok$/);
-    assert.match(rows[4], /● worker +Review 界面/);
-    assert.ok(!slot.render(72)[4].includes('\x1b[31m'));
-    assert.match(rows[5], /界… +12s +12\.4k tok$/);
-    assert.match(rows[6], /● scout +12s/);
-    assert.match(rows[7], /\+4 more$/);
-    assert.ok(rows.slice(3, 7).every(s => visibleWidth(s) === 72));
-    for (const w of [1, 12, 24, 40]) assert.ok(render(w).every(s => visibleWidth(s) <= w));
+    assert.equal(rows.length, 11);
+    assert.deepEqual(rows.slice(3, 5), ['', '   ● main']);
+    assert.match(rows[5], /^   ○ reviewer  Review +1m 08s · ↓ 267\.3k tokens$/);
+    assert.match(rows[6], /^   ○ worker    Fix login +12s · ↓  12\.4k tokens$/);
+    assert.match(rows[7], /^   ○ worker    Review 界面/);
+    assert.ok(!slot.render(72)[7].includes('\x1b[31m'));
+    assert.match(rows[8], /界… +12s · ↓  12\.4k tokens$/);
+    assert.match(rows[9], /^   ○ scout     Check tests +12s · ↓ +900 tokens$/);
+    assert.equal(rows[10], '   └ +3 more');
+    assert.ok(rows.slice(5, 10).every(s => visibleWidth(s) === 72));
+    assert.match(render(40)[8], /界… +12s · ↓  12\.4k$/);
+    for (let w = 1; w <= 100; w++) assert.ok(render(w).every(s => visibleWidth(s) <= w), `overflow at ${w}`);
     tick(1000);
     assert.equal(requests.length, 2); // single trailing read
-    assert.match(render(72)[3], /13s/);
+    assert.match(render(72)[6], /13s/);
     respond(requests[1], []);
     assert.deepEqual(render(72), idle);
     const baseline = renders;
@@ -362,7 +367,7 @@ test('footer shows bounded live fleet rows below statuses and releases requests 
     handlers.tool_execution_update({ toolName: 'subagent' });
     tick(250);
     respond(requests[2], [child]);
-    assert.equal(render(72).length, 4);
+    assert.equal(render(72).length, 6);
     events.emit('subagent:async-complete', {});
     tick(250);
     tick(3100); // missing reply must not leave stale agents or block future reads
@@ -379,6 +384,61 @@ test('footer shows bounded live fleet rows below statuses and releases requests 
   tick(4000);
   assert.equal(renders, stopped);
   assert.equal(requests.length, 5);
+});
+
+test('fleet activity changes without token changes and never swaps same-name siblings', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 100_000 });
+  const events = createEventBus(), handlers = {};
+  const child = { key: 'fleet-1', agent: 'worker', startedAt: 80_000, tokens: { total: 1200 } };
+  const sibling = { ...child, key: 'fleet-2', tokens: { total: 5400 } };
+  let slot, entries = [child, sibling], steps = [];
+  events.on('subagents:rpc:v1:request', ({ requestId }) => {
+    events.emit(`subagents:rpc:v1:reply:${requestId}`, { version: 1, requestId, success: true, data: {
+      fleet: { version: 1, entries, totalActive: entries.length },
+      asyncSnapshot: { version: 1, runs: [{ kind: 'subagent', state: 'running', children: steps }] },
+    } });
+  });
+  footer({ events, on: (name, fn) => { handlers[name] = fn; }, registerCommand() {},
+    getCommands: () => [{ source: 'extension', name: 'subagents-fleet' }],
+    exec: async () => ({ code: 0, stdout: 'Model :: ~/workspace/dotfiles :: main :: ctx 31%' }) });
+  handlers.session_start({}, { mode: 'tui', cwd: '/repo', getContextUsage() {}, isIdle: () => false,
+    ui: { getEditorText: () => 'first\nsecond', setFooter(fn) {
+      slot = fn({ requestRender() {} }, theme, { onBranchChange: () => () => {}, getExtensionStatuses: () => new Map() });
+    } } });
+  t.after(() => handlers.session_shutdown());
+  await Promise.resolve();
+  const rows = () => { t.mock.timers.tick(250); return slot.render(80).map(stripTerminalSequences).slice(4); };
+  const tool = { toolName: 'subagent', toolCallId: 'batch' };
+  const first = { index: 0, agent: 'worker', status: 'running', durationMs: 20000, tokens: 1200,
+    sessionName: 'worker: Fix login', currentPath: '/tmp/src/login.ts', currentToolArgs: 'not for display' };
+  const second = { ...first, index: 1, tokens: 5400, progressText: '\x1b[32mChecking\nredirects\x1b[0m' };
+  const update = progress => {
+    handlers.tool_execution_update({ ...tool, partialResult: { details: { progress } } });
+    return rows();
+  };
+  const initial = update([{ ...first, currentTool: 'read' }, second]);
+  assert.match(initial[0], /Reading login\.ts +20s · ↓ 1\.2k tokens$/);
+  assert.match(initial[1], /Checking redirects +20s · ↓ 5\.4k tokens$/);
+  assert.ok(update([second, { ...first, currentTool: 'edit' }]).some(row => /Editing login\.ts +20s · ↓ 1\.2k tokens$/.test(row)));
+  assert.match(update([first, second])[0], /Fix login +20s · ↓ 1\.2k tokens$/);
+  assert.doesNotMatch(update([first]).join(' '), /Fix login|Checking redirects/); // partial cohort
+  handlers.tool_execution_end(tool);
+  assert.doesNotMatch(rows().join(' '), /Fix login|Checking redirects/);
+  const step = { kind: 'step', state: 'running', agent: 'worker', label: 'worker', startedAt: 80_000 };
+  const background = (...children) => { steps = children; events.emit('subagent:jobs-changed', { version: 1 }); return rows(); };
+  const reading = { ...step, progressText: 'Reading citations', progressUpdatedAt: 90000 };
+  assert.doesNotMatch(background(reading, step).join(' '), /Reading citations/); // indistinguishable siblings
+  entries = [child, { ...sibling, role: 'Tests' }];
+  const testing = { ...step, label: 'Tests', activity: { currentTool: 'bash' } };
+  assert.match(background(testing, reading)[0], /Reading citations +\d+s · ↓ 1\.2k tokens$/);
+  const updated = background({ ...reading, activity: { currentTool: 'edit', currentToolStartedAt: 95000 } }, testing);
+  assert.match(updated[0], /Editing +\d+s · ↓ 1\.2k tokens$/);
+  assert.match(updated[1], /Running shell command · Tests +\d+s · ↓ 5\.4k tokens$/);
+  assert.doesNotMatch(background(step, { ...testing, activity: {} }).join(' '), /Editing|Running|Reading/);
+  const wrapped = slot.render(24).map(stripTerminalSequences);
+  assert.match(wrapped[0], /^╭─ /);
+  assert.match(wrapped[1], /^│  /);
+  assert.ok(wrapped.some(s => s.startsWith('╰─ ⏵⏵ working')));
 });
 
 test('subagent results use summary mode with no duplicate widgets above the footer', async () => {
